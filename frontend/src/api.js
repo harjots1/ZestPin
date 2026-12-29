@@ -36,12 +36,24 @@ export async function logIn(email, password) {
   return getMe();
 }
 
-export async function signUp(account) {
-  await send('/api/auth/signup', {
+function postAuth(path, body) {
+  return send(`/api/auth/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(account),
+    body: JSON.stringify(body),
   });
+}
+
+export function signUp(account) {
+  return postAuth('signup', account);
+}
+
+export async function getInvite(token) {
+  return (await postAuth('invite', { token })).json();
+}
+
+export function join(account) {
+  return postAuth('join', account);
 }
 
 export async function logOut() {
@@ -104,4 +116,24 @@ export function changeDailySales(id, sales) {
 
 export function deleteDailySales(id) {
   return request(`/daily-sales/${id}`, { method: 'DELETE' });
+}
+
+export function getPeople() {
+  return request('/people');
+}
+
+export function removePerson(id) {
+  return request(`/people/${id}`, { method: 'DELETE' });
+}
+
+export function getInvites() {
+  return request('/invites');
+}
+
+export function createInvite(role) {
+  return sendJson('POST', '/invites', { role });
+}
+
+export function cancelInvite(id) {
+  return request(`/invites/${id}`, { method: 'DELETE' });
 }

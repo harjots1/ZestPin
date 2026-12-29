@@ -22,12 +22,15 @@ ServeOS is in early development. It saves daily sales and expenses for each rest
 | Dec 29, 2026 | Step 5, part 2: only 5 login tries every 15 minutes for each email. 46 backend and 39 website tests |
 | Dec 29, 2026 | Step 5, part 3: owner, manager and staff roles, and only the owner sees profit. 51 backend and 41 website tests |
 | Dec 29, 2026 | Step 5, part 4: edit a day of sales, and staff can add yesterday when closing runs late. 53 backend and 42 website tests |
+| Dec 29, 2026 | Step 5, part 5: invite managers and staff with one-time links, and remove access right away. 60 backend and 46 website tests |
 
-**The website so far: signing up, the login limit, the manager and staff screens, editing sales, where the money went, a month with its expenses, a full year, Add sales, and the warning before adding an expense twice** (made-up numbers)
+**The website so far: signing up, the login limit, managing people, joining from an invite, the manager and staff screens, editing sales, where the money went, a month with its expenses, a full year, Add sales, and the warning before adding an expense twice** (made-up numbers)
 
 <p>
   <img src="docs/screenshots/step-5-sign-up.png" alt="Create your account screen with restaurant name, email and password" width="270">
   <img src="docs/screenshots/step-5-login-limit.png" alt="Log in screen saying too many tries, wait 15 minutes, then try again" width="270">
+  <img src="docs/screenshots/step-5-people.png" alt="People screen where the owner creates an invite link, removes people and cancels invites" width="270">
+  <img src="docs/screenshots/step-5-join.png" alt="Join Sample Restaurant screen where an invited manager chooses a password" width="270">
   <img src="docs/screenshots/step-5-manager.png" alt="Manager screen listing one month of sales and expenses, without profit" width="270">
   <img src="docs/screenshots/step-5-staff.png" alt="Staff screen that can only add sales for today or yesterday" width="270">
   <img src="docs/screenshots/step-5-edit-sales.png" alt="Edit sales screen with the saved date and amounts filled in" width="270">
@@ -63,6 +66,8 @@ flowchart LR
 - People must log in, and the backend checks on every request that the restaurant is theirs.
 - Passwords are saved only as bcrypt hashes. Login uses a session cookie with CSRF protection.
 - Each email gets 5 login tries in 15 minutes. A successful login starts the count again.
+- Invite links work once, for 3 days. Only a hash of the secret in the link is saved.
+- Removing someone ends their open sessions right away.
 - Money uses `BigDecimal`, so cents are exact.
 - Rent is shared across every day of its month, so one day can be compared with another.
 - A day's sales can only be entered once.
@@ -79,6 +84,7 @@ The backend checks these rules on every request. The website only hides what a r
 | Add, see and remove everyday expenses | Yes | Yes | No |
 | See and change staff pay | Yes | No | No |
 | See profit | Yes | No | No |
+| Invite and remove people | Yes | No | No |
 
 ## Run it on Windows
 
@@ -98,6 +104,13 @@ You need Java 21 (Eclipse Temurin), Node.js and Docker Desktop.
 | POST | `/api/auth/login` | Log in |
 | POST | `/api/auth/logout` | Log out |
 | GET | `/api/auth/me` | Who is signed in |
+| POST | `/api/auth/invite` | See which restaurant and role an invite is for |
+| POST | `/api/auth/join` | Use an invite to create an account |
+| GET | `/api/restaurants/{id}/people` | List people |
+| DELETE | `/api/restaurants/{id}/people/{accountId}` | Remove a person |
+| GET | `/api/restaurants/{id}/invites` | List unused invites |
+| POST | `/api/restaurants/{id}/invites` | Create an invite |
+| DELETE | `/api/restaurants/{id}/invites/{inviteId}` | Cancel an invite |
 | GET | `/api/restaurants/{id}/daily-sales` | List daily sales |
 | POST | `/api/restaurants/{id}/daily-sales` | Add one day's sales |
 | PUT | `/api/restaurants/{id}/daily-sales/{salesId}` | Change one day's sales |

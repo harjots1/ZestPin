@@ -39,19 +39,23 @@ public class AccountService implements UserDetailsService {
 	// Creates the restaurant and its first account together. If one fails, neither is saved.
 	@Transactional
 	public void signUp(SignUpRequest request) {
-		String password = request.password();
+		Restaurant restaurant = restaurants.save(new Restaurant(request.restaurantName().strip()));
+		create(restaurant, request.email(), request.password(), Role.OWNER);
+	}
+
+	// The one place that creates accounts, so every new password follows the same rules.
+	void create(Restaurant restaurant, String typedEmail, String password, Role role) {
 		if (password.length() < MIN_PASSWORD_LENGTH
 				|| password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password is too short or too long");
 		}
 
-		String email = cleanEmail(request.email());
+		String email = cleanEmail(typedEmail);
 		if (accounts.existsByEmail(email)) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "This email already has an account");
 		}
 
-		Restaurant restaurant = restaurants.save(new Restaurant(request.restaurantName().strip()));
-		accounts.save(new Account(restaurant, email, passwordEncoder.encode(password), Role.OWNER));
+		accounts.save(new Account(restaurant, email, passwordEncoder.encode(password), role));
 	}
 
 	// Spring Security calls this when someone logs in, then compares the password with the hash itself.

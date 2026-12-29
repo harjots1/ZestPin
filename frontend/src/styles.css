@@ -34,12 +34,22 @@ body {
   margin-bottom: 1.5rem;
 }
 
+.top > div:first-child {
+  min-width: 0;
+}
+
 .top .hint {
   overflow-wrap: anywhere;
 }
 
 .top button {
   flex: none;
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
 }
 
 .wide {

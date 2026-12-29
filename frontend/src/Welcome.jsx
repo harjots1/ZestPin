@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import AccountFields from './AccountFields.jsx';
 import { logIn, signUp } from './api.js';
 
 const PROBLEMS = {
@@ -52,34 +53,7 @@ export default function Welcome({ onSignedIn }) {
           />
         </label>
       )}
-      <label className="field">
-        Email
-        <input
-          type="email"
-          required
-          maxLength={254}
-          autoComplete="username"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-      </label>
-      <label className="field">
-        Password
-        <input
-          type="password"
-          required
-          minLength={isNew ? 12 : undefined}
-          autoComplete={isNew ? 'new-password' : 'current-password'}
-          aria-describedby={isNew ? 'password-hint' : undefined}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-      </label>
-      {isNew && (
-        <p id="password-hint" className="hint">
-          Use at least 12 characters. A few random words work well.
-        </p>
-      )}
+      <AccountFields isNew={isNew} email={email} onEmail={setEmail} password={password} onPassword={setPassword} />
 
       {error && <p role="alert" className="error">{error}</p>}
       <button type="submit" className="primary wide" disabled={sending}>
