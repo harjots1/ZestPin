@@ -26,8 +26,33 @@ body {
   padding: 1.5rem 1rem 3rem;
 }
 
+.top {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.top .hint {
+  overflow-wrap: anywhere;
+}
+
+.top button {
+  flex: none;
+}
+
+.wide {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.wide + .wide {
+  margin-top: 0.5rem;
+}
+
 .brand {
-  margin: 0 0 1.5rem;
+  margin: 0;
   font-size: 1.25rem;
 }
 

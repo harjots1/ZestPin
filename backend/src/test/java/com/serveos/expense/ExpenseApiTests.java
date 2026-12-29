@@ -1,6 +1,7 @@
 package com.serveos.expense;
 
 import static org.hamcrest.Matchers.hasSize;
+import static com.serveos.TestUsers.ownerOf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -42,7 +43,7 @@ class ExpenseApiTests {
 
 		addExpense(id, "180.55", "FOOD").andExpect(status().isCreated());
 
-		mvc.perform(get("/api/restaurants/{id}/expenses", id))
+		mvc.perform(get("/api/restaurants/{id}/expenses", id).with(ownerOf(id)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$", hasSize(1)))
 			.andExpect(jsonPath("$[0].amount").value(180.55))
@@ -56,7 +57,7 @@ class ExpenseApiTests {
 		Long second = newRestaurant("Second");
 		addExpense(first, "50.00", "FOOD").andExpect(status().isCreated());
 
-		mvc.perform(get("/api/restaurants/{id}/expenses", second))
+		mvc.perform(get("/api/restaurants/{id}/expenses", second).with(ownerOf(second)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$", hasSize(0)));
 	}
@@ -96,11 +97,11 @@ class ExpenseApiTests {
 		addExpense(owner, "95.50", "UTILITIES").andExpect(status().isCreated());
 		Long expenseId = expenses.findByRestaurantIdOrderByExpenseDateDescIdDesc(owner).getFirst().getId();
 
-		mvc.perform(delete("/api/restaurants/{id}/expenses/{expenseId}", other, expenseId))
+		mvc.perform(delete("/api/restaurants/{id}/expenses/{expenseId}", other, expenseId).with(ownerOf(other)))
 			.andExpect(status().isNotFound());
-		mvc.perform(delete("/api/restaurants/{id}/expenses/{expenseId}", owner, expenseId))
+		mvc.perform(delete("/api/restaurants/{id}/expenses/{expenseId}", owner, expenseId).with(ownerOf(owner)))
 			.andExpect(status().isNoContent());
-		mvc.perform(get("/api/restaurants/{id}/expenses", owner)).andExpect(jsonPath("$", hasSize(0)));
+		mvc.perform(get("/api/restaurants/{id}/expenses", owner).with(ownerOf(owner))).andExpect(jsonPath("$", hasSize(0)));
 	}
 
 	@Test
@@ -119,7 +120,7 @@ class ExpenseApiTests {
 				{"date": "2026-12-22", "amount": 95.50, "category": "UTILITIES", "item": "%s"}
 				""".formatted(item);
 
-		return mvc.perform(post("/api/restaurants/{id}/expenses", restaurantId)
+		return mvc.perform(post("/api/restaurants/{id}/expenses", restaurantId).with(ownerOf(restaurantId))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(json));
 	}
@@ -133,7 +134,7 @@ class ExpenseApiTests {
 				{"date": "2026-12-22", "amount": %s, "category": "%s", "note": "Test"}
 				""".formatted(amount, category);
 
-		return mvc.perform(post("/api/restaurants/{id}/expenses", restaurantId)
+		return mvc.perform(post("/api/restaurants/{id}/expenses", restaurantId).with(ownerOf(restaurantId))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(json));
 	}

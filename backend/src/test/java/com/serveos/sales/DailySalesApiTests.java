@@ -1,6 +1,7 @@
 package com.serveos.sales;
 
 import static org.hamcrest.Matchers.hasSize;
+import static com.serveos.TestUsers.ownerOf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -42,7 +43,7 @@ class DailySalesApiTests {
 
 		addSales(id, "850.00").andExpect(status().isCreated());
 
-		mvc.perform(get("/api/restaurants/{id}/daily-sales", id))
+		mvc.perform(get("/api/restaurants/{id}/daily-sales", id).with(ownerOf(id)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$", hasSize(1)))
 			.andExpect(jsonPath("$[0].cashSales").value(0.00))
@@ -65,7 +66,7 @@ class DailySalesApiTests {
 		addSales(first, "100.00").andExpect(status().isCreated());
 		addSales(second, "200.00").andExpect(status().isCreated());
 
-		mvc.perform(get("/api/restaurants/{id}/daily-sales", second))
+		mvc.perform(get("/api/restaurants/{id}/daily-sales", second).with(ownerOf(second)))
 			.andExpect(jsonPath("$", hasSize(1)))
 			.andExpect(jsonPath("$[0].cardSales").value(200.00));
 	}
@@ -87,9 +88,9 @@ class DailySalesApiTests {
 		addSales(owner, "850.00").andExpect(status().isCreated());
 		Long salesId = dailySales.findByRestaurantIdOrderBySaleDateDesc(owner).getFirst().getId();
 
-		mvc.perform(delete("/api/restaurants/{id}/daily-sales/{salesId}", other, salesId))
+		mvc.perform(delete("/api/restaurants/{id}/daily-sales/{salesId}", other, salesId).with(ownerOf(other)))
 			.andExpect(status().isNotFound());
-		mvc.perform(delete("/api/restaurants/{id}/daily-sales/{salesId}", owner, salesId))
+		mvc.perform(delete("/api/restaurants/{id}/daily-sales/{salesId}", owner, salesId).with(ownerOf(owner)))
 			.andExpect(status().isNoContent());
 		// The day is free again, so the corrected numbers can be added.
 		addSales(owner, "900.00").andExpect(status().isCreated());
@@ -104,7 +105,7 @@ class DailySalesApiTests {
 				{"date": "2026-12-22", "cashSales": 0, "cardSales": %s, "deliverySales": 210.50}
 				""".formatted(cardSales);
 
-		return mvc.perform(post("/api/restaurants/{id}/daily-sales", restaurantId)
+		return mvc.perform(post("/api/restaurants/{id}/daily-sales", restaurantId).with(ownerOf(restaurantId))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(json));
 	}

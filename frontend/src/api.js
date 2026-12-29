@@ -1,15 +1,65 @@
-// The demo restaurant. After login is added (Step 5), this will come from the signed-in user.
-const RESTAURANT_ID = 1;
+// The signed-in person's restaurant. The backend checks it too, so changing it here opens nothing.
+let restaurantId = null;
+let signedOut = () => {};
 
-async function request(path, options) {
-  const response = await fetch(`/api/restaurants/${RESTAURANT_ID}${path}`, options);
+// Lets App.jsx show the login screen when a session ends.
+export function onSignedOut(callback) {
+  signedOut = callback;
+}
+
+// The backend puts a secret token in this cookie. Sending it back proves the request came from our own page.
+function csrfToken() {
+  return document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '';
+}
+
+async function send(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: { ...options.headers, 'X-XSRF-TOKEN': csrfToken() },
+  });
   if (!response.ok) {
     const error = new Error(`Request failed with status ${response.status}`);
     error.status = response.status;
     throw error;
   }
-  // 204 means "done, nothing to send back"
-  return response.status === 204 ? null : response.json();
+  return response;
+}
+
+export async function getMe() {
+  const me = await (await send('/api/auth/me')).json();
+  restaurantId = me.restaurantId;
+  return me;
+}
+
+export async function logIn(email, password) {
+  await send('/api/auth/login', { method: 'POST', body: new URLSearchParams({ email, password }) });
+  return getMe();
+}
+
+export async function signUp(account) {
+  await send('/api/auth/signup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(account),
+  });
+}
+
+export async function logOut() {
+  await send('/api/auth/logout', { method: 'POST' });
+  restaurantId = null;
+  // Logging out clears the CSRF token too. This fetches a new one for the next login, and 401 is expected.
+  await getMe().catch(() => {});
+}
+
+async function request(path, options) {
+  try {
+    const response = await send(`/api/restaurants/${restaurantId}${path}`, options);
+    // 204 means "done, nothing to send back"
+    return response.status === 204 ? null : await response.json();
+  } catch (error) {
+    if (error.status === 401) signedOut();
+    throw error;
+  }
 }
 
 function post(path, body) {
@@ -24,12 +74,12 @@ export function getProfit(period, date) {
   return request(`/profit?period=${period}&date=${date}`);
 }
 
-export function getExpenses() {
-  return request('/expenses');
+export function getMonths(date) {
+  return request(`/profit/months?date=${date}`);
 }
 
-export function addDailySales(sales) {
-  return post('/daily-sales', sales);
+export function getExpenses() {
+  return request('/expenses');
 }
 
 export function addExpense(expense) {
@@ -40,8 +90,8 @@ export function deleteExpense(id) {
   return request(`/expenses/${id}`, { method: 'DELETE' });
 }
 
-export function getMonths(date) {
-  return request(`/profit/months?date=${date}`);
+export function addDailySales(sales) {
+  return post('/daily-sales', sales);
 }
 
 export function deleteDailySales(id) {

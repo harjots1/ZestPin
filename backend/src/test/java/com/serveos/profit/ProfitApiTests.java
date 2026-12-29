@@ -2,6 +2,7 @@ package com.serveos.profit;
 
 import static com.serveos.expense.ExpenseCategory.FOOD;
 import static com.serveos.expense.ExpenseCategory.RENT;
+import static com.serveos.TestUsers.ownerOf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -117,7 +118,7 @@ class ProfitApiTests {
 		dailySales.save(new DailySales(restaurant, LocalDate.of(2026, 1, 15), new BigDecimal("600.00"),
 				BigDecimal.ZERO, BigDecimal.ZERO));
 
-		mvc.perform(get("/api/restaurants/{id}/profit/months", restaurant.getId()).param("date", "2026-12-22"))
+		mvc.perform(get("/api/restaurants/{id}/profit/months", restaurant.getId()).with(ownerOf(restaurant.getId())).param("date", "2026-12-22"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.length()").value(12))
 			.andExpect(jsonPath("$[0].month").value(1))
@@ -161,7 +162,7 @@ class ProfitApiTests {
 	}
 
 	private ResultActions profit(Long restaurantId, String period) throws Exception {
-		return mvc.perform(get("/api/restaurants/{id}/profit", restaurantId).param("period", period)
+		return mvc.perform(get("/api/restaurants/{id}/profit", restaurantId).with(ownerOf(restaurantId)).param("period", period)
 			.param("date", "2026-12-22"));
 	}
 

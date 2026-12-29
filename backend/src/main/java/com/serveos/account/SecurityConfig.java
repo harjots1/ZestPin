@@ -1,0 +1,64 @@
+package com.serveos.account;
+
+import jakarta.servlet.DispatcherType;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+
+// The guard at the front door. Every request passes through here before it reaches a controller.
+@Configuration
+public class SecurityConfig {
+
+	@Bean
+	SecurityFilterChain security(HttpSecurity http) throws Exception {
+		return http
+			// Rules are read from top to bottom. Anything we didn't list is refused.
+			.authorizeHttpRequests((rules) -> rules
+				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+				.requestMatchers(HttpMethod.POST, "/api/auth/signup").permitAll()
+				.requestMatchers("/api/auth/me").authenticated()
+				.requestMatchers("/api/restaurants/{restaurantId:\\d{1,18}}/**")
+				.access((authentication, request) -> new AuthorizationDecision(
+						canOpen(authentication.get(), request.getVariables().get("restaurantId"))))
+				.anyRequest().denyAll())
+			.formLogin((login) -> login.loginProcessingUrl("/api/auth/login")
+				.usernameParameter("email")
+				.successHandler((request, response, user) -> response.setStatus(HttpStatus.NO_CONTENT.value()))
+				.failureHandler((request, response, problem) -> response.setStatus(HttpStatus.UNAUTHORIZED.value())))
+			.logout((logout) -> logout.logoutUrl("/api/auth/logout")
+				.logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+			// Answer 401 when nobody is signed in. The website then shows the login screen.
+			.exceptionHandling((errors) -> errors
+				.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+			// Stops other websites from sending changes in a signed-in person's name (CSRF).
+			.csrf((csrf) -> csrf.spa())
+			.build();
+	}
+
+	// Hashes passwords with bcrypt. It is slow on purpose, which makes guessing expensive.
+	@Bean
+	PasswordEncoder passwordEncoder() {
+		return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+	}
+
+	private static boolean canOpen(Authentication authentication, String requestedId) {
+		return authentication != null && authentication.getPrincipal() instanceof SignedInUser user
+				&& ownsRestaurant(user, Long.valueOf(requestedId));
+	}
+
+	// true lets the person in. false keeps them out.
+	static boolean ownsRestaurant(SignedInUser user, Long requestedId) {
+		return user.getRestaurantId().equals(requestedId);
+	}
+
+}

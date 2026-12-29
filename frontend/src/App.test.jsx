@@ -7,11 +7,14 @@ let savedExpenses;
 let salesStatus;
 let posts;
 
-beforeEach(() => {
+beforeEach(async () => {
   savedExpenses = [];
   salesStatus = 201;
   posts = [];
   vi.stubGlobal('fetch', async (url, options) => {
+    if (url === '/api/auth/me') {
+      return { ok: true, status: 200, json: async () => ({ restaurantId: 7, restaurantName: 'Test Restaurant' }) };
+    }
     if (options?.method === 'POST') {
       posts.push({ url, body: JSON.parse(options.body) });
       const status = url.endsWith('/daily-sales') ? salesStatus : 201;
@@ -21,6 +24,7 @@ beforeEach(() => {
     return { ok: true, status: 200, json: async () => body };
   });
   render(<App />);
+  await screen.findByRole('button', { name: 'Add sales' });
 });
 
 afterEach(() => {
@@ -44,6 +48,7 @@ it('adds up and saves daily sales', async () => {
   press('Save sales');
 
   expect(await screen.findByText('Sales saved.')).toBeTruthy();
+  expect(posts[0].url).toBe('/api/restaurants/7/daily-sales');
   expect(posts[0].body).toMatchObject({ cashSales: 400, cardSales: 850.25, deliverySales: 0 });
 });
 
