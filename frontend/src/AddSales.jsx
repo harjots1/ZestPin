@@ -9,7 +9,8 @@ function amountOrZero(text) {
   return text.trim() === '' ? 0 : parseMoney(text);
 }
 
-export default function AddSales({ onSaved, onCancel }) {
+// Staff can only add today, so they don't see the date box. The backend checks this too.
+export default function AddSales({ onlyToday = false, onSaved, onCancel }) {
   const today = toDateText(new Date());
   const [date, setDate] = useState(today);
   const [cash, setCash] = useState('');
@@ -36,7 +37,7 @@ export default function AddSales({ onSaved, onCancel }) {
     setSaving(true);
     setError('');
     try {
-      await addDailySales({ date, cashSales: amounts[0], cardSales: amounts[1], deliverySales: amounts[2] });
+      await addDailySales({ date: onlyToday ? toDateText(new Date()) : date, cashSales: amounts[0], cardSales: amounts[1], deliverySales: amounts[2] });
       onSaved('Sales saved.');
     } catch (problem) {
       setError(
@@ -50,13 +51,15 @@ export default function AddSales({ onSaved, onCancel }) {
 
   return (
     <form className="card" onSubmit={save}>
-      <h2 className="title">Add sales</h2>
+      <h2 className="title">{onlyToday ? 'Add today’s sales' : 'Add sales'}</h2>
       <p className="hint">Leave out sales tax and tips.</p>
 
-      <label className="field">
-        Date
-        <input type="date" required max={today} value={date} onChange={(event) => setDate(event.target.value)} />
-      </label>
+      {!onlyToday && (
+        <label className="field">
+          Date
+          <input type="date" required max={today} value={date} onChange={(event) => setDate(event.target.value)} />
+        </label>
+      )}
       <MoneyInput label="Cash" value={cash} onChange={setCash} />
       <MoneyInput label="Card" value={card} onChange={setCard} />
       <MoneyInput label="Delivery apps" value={delivery} onChange={setDelivery} />

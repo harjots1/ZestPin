@@ -1,7 +1,10 @@
 package com.serveos.sales;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import com.serveos.account.Permission;
+import com.serveos.account.Role;
 import com.serveos.restaurant.Restaurant;
 import com.serveos.restaurant.RestaurantRepository;
 
@@ -23,7 +26,10 @@ public class DailySalesService {
 	}
 
 	@Transactional
-	public DailySalesResponse add(Long restaurantId, DailySalesRequest request) {
+	public DailySalesResponse add(Long restaurantId, Role role, DailySalesRequest request) {
+		if (!canAddFor(role, request.date(), LocalDate.now())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only add today's sales");
+		}
 		Restaurant restaurant = findRestaurant(restaurantId);
 
 		// Counting the same day twice would make profit look too high.
@@ -56,9 +62,13 @@ public class DailySalesService {
 		dailySales.delete(sales);
 	}
 
+	// Owners and managers may add any day. Staff may add only today.
+	static boolean canAddFor(Role role, LocalDate date, LocalDate today) {
+		return role.can(Permission.MANAGE_SALES) || date.equals(today);
+	}
+
 	private Restaurant findRestaurant(Long restaurantId) {
 		return restaurants.findById(restaurantId)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Restaurant not found"));
 	}
-
 }

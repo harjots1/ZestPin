@@ -4,6 +4,7 @@ import AddExpense from './AddExpense.jsx';
 import AddSales from './AddSales.jsx';
 import { getMe, logOut, onSignedOut } from './api.js';
 import Home from './Home.jsx';
+import ManagerHome from './ManagerHome.jsx';
 import Welcome from './Welcome.jsx';
 
 export default function App() {
@@ -47,6 +48,15 @@ export default function App() {
     }
   }
 
+  // These only choose what to show. The backend decides what each role can really do.
+  const isOwner = user?.role === 'OWNER';
+  const isManager = user?.role === 'MANAGER';
+  const actions = {
+    onAddSales: () => open('sales'),
+    onAddExpense: () => open('expense'),
+    onMessage: setMessage,
+  };
+
   return (
     <main className="page">
       <header className="top">
@@ -64,11 +74,17 @@ export default function App() {
 
       {user === undefined && <p>Loading…</p>}
       {user === null && <Welcome onSignedIn={signedIn} />}
-      {user && screen === 'home' && (
-        <Home onAddSales={() => open('sales')} onAddExpense={() => open('expense')} onMessage={setMessage} />
+      {isOwner && screen === 'home' && <Home {...actions} />}
+      {isManager && screen === 'home' && <ManagerHome {...actions} />}
+      {user && !isOwner && !isManager && screen === 'home' && (
+        <button type="button" className="primary wide" onClick={actions.onAddSales}>Add today’s sales</button>
       )}
-      {user && screen === 'sales' && <AddSales onSaved={goHome} onCancel={() => goHome()} />}
-      {user && screen === 'expense' && <AddExpense onSaved={goHome} onCancel={() => goHome()} />}
+      {user && screen === 'sales' && (
+        <AddSales onlyToday={!isOwner && !isManager} onSaved={goHome} onCancel={() => goHome()} />
+      )}
+      {(isOwner || isManager) && screen === 'expense' && (
+        <AddExpense canAddPay={isOwner} onSaved={goHome} onCancel={() => goHome()} />
+      )}
     </main>
   );
 }

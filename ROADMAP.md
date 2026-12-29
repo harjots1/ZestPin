@@ -36,7 +36,7 @@ There are no dates. Each phase ends with something that works, and the next phas
 - [x] Accounts with secure password hashing (Spring Security)
 - [x] Limit repeated wrong passwords
 - [ ] Reset a forgotten password
-- [ ] Owner, manager and staff roles
+- [x] Owner, manager and staff roles
 - [x] Every request checked: who is this, and do they belong to this restaurant?
 - [ ] Add and remove staff access
 - [ ] Audit log of every financial change

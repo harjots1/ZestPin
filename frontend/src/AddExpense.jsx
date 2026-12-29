@@ -8,7 +8,7 @@ import MoneyInput from './MoneyInput.jsx';
 // The choice that lets people type their own name
 const CUSTOM = 'custom';
 
-export default function AddExpense({ onSaved, onCancel }) {
+export default function AddExpense({ canAddPay = false, onSaved, onCancel }) {
   const [date, setDate] = useState(toDateText(new Date()));
   const [amountText, setAmountText] = useState('');
   const [category, setCategory] = useState('FOOD');
@@ -80,7 +80,7 @@ export default function AddExpense({ onSaved, onCancel }) {
       <label className="field">
         What was it for?
         <select value={category} onChange={(event) => chooseCategory(event.target.value)}>
-          {CATEGORIES.map(({ value, label }) => (
+          {CATEGORIES.filter(({ value }) => canAddPay || value !== 'STAFF').map(({ value, label }) => (
             <option key={value} value={value}>{label}</option>
           ))}
         </select>

@@ -3,6 +3,8 @@ package com.serveos.account;
 import com.serveos.restaurant.Restaurant;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,13 +30,17 @@ public class Account {
 
 	private String passwordHash;
 
+	@Enumerated(EnumType.STRING)
+	private Role role;
+
 	protected Account() {
 	}
 
-	public Account(Restaurant restaurant, String email, String passwordHash) {
+	public Account(Restaurant restaurant, String email, String passwordHash, Role role) {
 		this.restaurant = restaurant;
 		this.email = email;
 		this.passwordHash = passwordHash;
+		this.role = role;
 	}
 
 	public Restaurant getRestaurant() {
@@ -47,6 +53,10 @@ public class Account {
 
 	public String getPasswordHash() {
 		return passwordHash;
+	}
+
+	public Role getRole() {
+		return role;
 	}
 
 }

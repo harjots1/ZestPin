@@ -2,9 +2,12 @@ package com.serveos.sales;
 
 import java.util.List;
 
+import com.serveos.account.SignedInUser;
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-// Like ExpenseController, this needs a login check (Step 5) before going online.
+// SecurityConfig decides who may use each of these before any of them runs.
 @RestController
 @RequestMapping("/api/restaurants/{restaurantId}/daily-sales")
 public class DailySalesController {
@@ -32,8 +35,9 @@ public class DailySalesController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public DailySalesResponse add(@PathVariable Long restaurantId, @Valid @RequestBody DailySalesRequest request) {
-		return service.add(restaurantId, request);
+	public DailySalesResponse add(@PathVariable Long restaurantId, @AuthenticationPrincipal SignedInUser user,
+			@Valid @RequestBody DailySalesRequest request) {
+		return service.add(restaurantId, user.getRole(), request);
 	}
 
 	@DeleteMapping("/{salesId}")

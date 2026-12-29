@@ -58,7 +58,8 @@ class AccountApiTests {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.email").value("owner@example.com"))
 			.andExpect(jsonPath("$.restaurantName").value("Test Restaurant"))
-			.andExpect(jsonPath("$.length()").value(3));
+			.andExpect(jsonPath("$.role").value("OWNER"))
+			.andExpect(jsonPath("$.length()").value(4));
 
 		mvc.perform(post("/api/auth/logout").session(session).with(csrf())).andExpect(status().isNoContent());
 		assertThat(session.isInvalid()).isTrue();
@@ -115,7 +116,8 @@ class AccountApiTests {
 	// Java reuses small Long objects, so comparing them with == only works up to 127.
 	@Test
 	void comparesBigRestaurantNumbersCorrectly() {
-		SignedInUser owner = new SignedInUser("owner@example.com", "unused", Long.valueOf(5000), "Test Restaurant");
+		SignedInUser owner = new SignedInUser("owner@example.com", "unused", Long.valueOf(5000), "Test Restaurant",
+				Role.OWNER);
 
 		assertThat(SecurityConfig.ownsRestaurant(owner, Long.valueOf(5000))).isTrue();
 		assertThat(SecurityConfig.ownsRestaurant(owner, Long.valueOf(5001))).isFalse();

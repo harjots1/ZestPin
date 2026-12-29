@@ -11,10 +11,14 @@ public class SignedInUser extends User {
 
 	private final String restaurantName;
 
-	public SignedInUser(String email, String passwordHash, Long restaurantId, String restaurantName) {
+	private final Role role;
+
+	public SignedInUser(String email, String passwordHash, Long restaurantId, String restaurantName,
+			Role role) {
 		super(email, passwordHash, List.of());
 		this.restaurantId = restaurantId;
 		this.restaurantName = restaurantName;
+		this.role = role;
 	}
 
 	public Long getRestaurantId() {
@@ -23,6 +27,10 @@ public class SignedInUser extends User {
 
 	public String getRestaurantName() {
 		return restaurantName;
+	}
+
+	public Role getRole() {
+		return role;
 	}
 
 }

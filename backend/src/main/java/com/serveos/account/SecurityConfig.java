@@ -7,11 +7,13 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
@@ -21,6 +23,8 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 // The guard at the front door. Every request passes through here before it reaches a controller.
 @Configuration
 public class SecurityConfig {
+
+	private static final String RESTAURANT = "/api/restaurants/{restaurantId:\\d{1,18}}";
 
 	@Bean
 	SecurityFilterChain security(HttpSecurity http, LoginLimit limit) throws Exception {
@@ -34,9 +38,10 @@ public class SecurityConfig {
 				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/auth/signup").permitAll()
 				.requestMatchers("/api/auth/me").authenticated()
-				.requestMatchers("/api/restaurants/{restaurantId:\\d{1,18}}/**")
-				.access((authentication, request) -> new AuthorizationDecision(
-						canOpen(authentication.get(), request.getVariables().get("restaurantId"))))
+				.requestMatchers(HttpMethod.POST, RESTAURANT + "/daily-sales").access(allows(Permission.ADD_TODAYS_SALES))
+				.requestMatchers(RESTAURANT + "/daily-sales/**").access(allows(Permission.MANAGE_SALES))
+				.requestMatchers(RESTAURANT + "/expenses/**").access(allows(Permission.MANAGE_EXPENSES))
+				.requestMatchers(RESTAURANT + "/profit/**").access(allows(Permission.SEE_PROFIT))
 				.anyRequest().denyAll())
 			.formLogin((login) -> login.loginProcessingUrl("/api/auth/login")
 				.usernameParameter("email")
@@ -61,9 +66,14 @@ public class SecurityConfig {
 		return PasswordEncoderFactories.createDelegatingPasswordEncoder();
 	}
 
-	private static boolean canOpen(Authentication authentication, String requestedId) {
-		return authentication != null && authentication.getPrincipal() instanceof SignedInUser user
-				&& ownsRestaurant(user, Long.valueOf(requestedId));
+	// Two questions for every request: is this your restaurant, and does your role allow it?
+	private static AuthorizationManager<RequestAuthorizationContext> allows(Permission permission) {
+		return (authentication, request) -> {
+			Authentication current = authentication.get();
+			Long requestedId = Long.valueOf(request.getVariables().get("restaurantId"));
+			return new AuthorizationDecision(current != null && current.getPrincipal() instanceof SignedInUser user
+					&& ownsRestaurant(user, requestedId) && user.getRole().can(permission));
+		};
 	}
 
 	// true lets the person in. false keeps them out.

@@ -90,6 +90,10 @@ export function deleteExpense(id) {
   return request(`/expenses/${id}`, { method: 'DELETE' });
 }
 
+export function getDailySales() {
+  return request('/daily-sales');
+}
+
 export function addDailySales(sales) {
   return post('/daily-sales', sales);
 }

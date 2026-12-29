@@ -2,6 +2,8 @@ package com.serveos.expense;
 
 import java.util.List;
 
+import com.serveos.account.Permission;
+import com.serveos.account.Role;
 import com.serveos.restaurant.Restaurant;
 import com.serveos.restaurant.RestaurantRepository;
 
@@ -25,7 +27,10 @@ public class ExpenseService {
 	}
 
 	@Transactional
-	public ExpenseResponse add(Long restaurantId, ExpenseRequest request) {
+	public ExpenseResponse add(Long restaurantId, Role role, ExpenseRequest request) {
+		if (!canSee(role, request.category())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the owner can add staff pay");
+		}
 		Restaurant restaurant = findRestaurant(restaurantId);
 		Expense expense = new Expense(restaurant, request.date(), request.amount(), request.category(),
 				request.cleanItem(), request.note(), request.shouldSpread());
@@ -34,22 +39,29 @@ public class ExpenseService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<ExpenseResponse> list(Long restaurantId) {
+	public List<ExpenseResponse> list(Long restaurantId, Role role) {
 		findRestaurant(restaurantId);
 
 		return expenses.findByRestaurantIdOrderByExpenseDateDescIdDesc(restaurantId)
 			.stream()
+			.filter((expense) -> canSee(role, expense.getCategory()))
 			.map(ExpenseResponse::from)
 			.toList();
 	}
 
 	@Transactional
-	public void delete(Long restaurantId, Long expenseId) {
+	public void delete(Long restaurantId, Role role, Long expenseId) {
 		// Look for both IDs, so one restaurant can't delete another's expense by guessing its number.
 		Expense expense = expenses.findByIdAndRestaurantId(expenseId, restaurantId)
+			.filter((found) -> canSee(role, found.getCategory()))
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Expense not found"));
 
 		expenses.delete(expense);
+	}
+
+	// What people earn is private, so only some roles see the STAFF category.
+	private static boolean canSee(Role role, ExpenseCategory category) {
+		return category != ExpenseCategory.STAFF || role.can(Permission.SEE_STAFF_PAY);
 	}
 
 	private Restaurant findRestaurant(Long restaurantId) {

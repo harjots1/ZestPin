@@ -13,7 +13,7 @@ beforeEach(async () => {
   posts = [];
   vi.stubGlobal('fetch', async (url, options) => {
     if (url === '/api/auth/me') {
-      return { ok: true, status: 200, json: async () => ({ restaurantId: 7, restaurantName: 'Test Restaurant' }) };
+      return { ok: true, status: 200, json: async () => ({ restaurantId: 7, restaurantName: 'Test Restaurant', role: 'OWNER' }) };
     }
     if (options?.method === 'POST') {
       posts.push({ url, body: JSON.parse(options.body) });

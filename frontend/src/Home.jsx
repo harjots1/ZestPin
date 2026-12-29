@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 import { deleteDailySales, deleteExpense, getMonths, getProfit } from './api.js';
 import CategoryTotals from './CategoryTotals.jsx';
 import EntryList from './EntryList.jsx';
-import { categoryLabel } from './expenses.js';
-import { formatMoney, profitMessage, shortDate, toDateText } from './format.js';
+import { expenseEntry, salesEntry } from './entries.js';
+import { formatMoney, profitMessage, toDateText } from './format.js';
 import MonthList from './MonthList.jsx';
-import { getRange, PERIODS, periodTitle, shift } from './periods.js';
+import Mover from './Mover.jsx';
+import { getRange, PERIODS, shift } from './periods.js';
 
 export default function Home({ onAddSales, onAddExpense, onMessage }) {
   // State is what the screen remembers. Changing it makes React redraw the screen.
@@ -62,23 +63,7 @@ export default function Home({ onAddSales, onAddExpense, onMessage }) {
         ))}
       </div>
 
-      <div className="mover">
-        <button type="button" aria-label="Earlier" onClick={() => setDate(shift(period, date, -1, now))}>
-          ‹
-        </button>
-        <p aria-live="polite">
-          <strong>{periodTitle(period, range)}</strong>
-          {range.isCurrent && <small>{PERIODS.find(({ value }) => value === period).current}</small>}
-        </p>
-        <button
-          type="button"
-          aria-label="Later"
-          disabled={range.isCurrent}
-          onClick={() => setDate(shift(period, date, 1, now))}
-        >
-          ›
-        </button>
-      </div>
+      <Mover period={period} date={date} onMove={setDate} />
 
       <section className="card result" aria-live="polite">
         {failed && (
@@ -106,13 +91,7 @@ export default function Home({ onAddSales, onAddExpense, onMessage }) {
           {summary.salesLines.length > 0 && (
             <EntryList
               title="Your sales"
-              entries={summary.salesLines.map((line) => ({
-                id: line.id,
-                label: shortDate(line.date),
-                details: [],
-                counted: line.total,
-                amount: line.total,
-              }))}
+              entries={summary.salesLines.map(salesEntry)}
               onDelete={deleteDailySales}
               onRemoved={() => reload('Sales removed.')}
             />
@@ -120,16 +99,7 @@ export default function Home({ onAddSales, onAddExpense, onMessage }) {
           {summary.expenseLines.length > 0 && (
             <EntryList
               title="Your expenses"
-              entries={summary.expenseLines.map((line) => ({
-                id: line.id,
-                label: line.item ?? categoryLabel(line.category),
-                details: [
-                  [line.item && categoryLabel(line.category), line.note, shortDate(line.date)].filter(Boolean).join(', '),
-                  ...(line.spreadOverMonth ? [`${formatMoney(line.amount)} split across the month`] : []),
-                ],
-                counted: line.countedAmount,
-                amount: line.amount,
-              }))}
+              entries={summary.expenseLines.map(expenseEntry)}
               onDelete={deleteExpense}
               onRemoved={() => reload('Expense removed.')}
             />

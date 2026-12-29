@@ -19,7 +19,7 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', async (url, options) => {
     if (options?.method === 'POST') sent.push({ url, ...options });
     if (url.endsWith('/me')) {
-      return signedIn ? answer(200, { restaurantId: 7, restaurantName: 'Test Restaurant' }) : answer(401);
+      return signedIn ? answer(200, { restaurantId: 7, restaurantName: 'Test Restaurant', role: 'OWNER' }) : answer(401);
     }
     if (url.endsWith('/login')) {
       signedIn = answers.login === 204;

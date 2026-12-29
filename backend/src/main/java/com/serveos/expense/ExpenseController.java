@@ -2,9 +2,12 @@ package com.serveos.expense;
 
 import java.util.List;
 
+import com.serveos.account.SignedInUser;
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,8 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-// There is no login yet, so anyone who can reach this server can use any restaurant's ID.
-// Step 5 must check who is asking before this goes online.
+// SecurityConfig decides who may use each of these before any of them runs.
 @RestController
 @RequestMapping("/api/restaurants/{restaurantId}/expenses")
 public class ExpenseController {
@@ -27,20 +29,22 @@ public class ExpenseController {
 	}
 
 	@GetMapping
-	public List<ExpenseResponse> list(@PathVariable Long restaurantId) {
-		return service.list(restaurantId);
+	public List<ExpenseResponse> list(@PathVariable Long restaurantId, @AuthenticationPrincipal SignedInUser user) {
+		return service.list(restaurantId, user.getRole());
 	}
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public ExpenseResponse add(@PathVariable Long restaurantId, @Valid @RequestBody ExpenseRequest request) {
-		return service.add(restaurantId, request);
+	public ExpenseResponse add(@PathVariable Long restaurantId, @AuthenticationPrincipal SignedInUser user,
+			@Valid @RequestBody ExpenseRequest request) {
+		return service.add(restaurantId, user.getRole(), request);
 	}
 
 	@DeleteMapping("/{expenseId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void delete(@PathVariable Long restaurantId, @PathVariable Long expenseId) {
-		service.delete(restaurantId, expenseId);
+	public void delete(@PathVariable Long restaurantId, @AuthenticationPrincipal SignedInUser user,
+			@PathVariable Long expenseId) {
+		service.delete(restaurantId, user.getRole(), expenseId);
 	}
 
 }

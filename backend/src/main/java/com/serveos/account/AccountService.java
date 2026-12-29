@@ -51,7 +51,7 @@ public class AccountService implements UserDetailsService {
 		}
 
 		Restaurant restaurant = restaurants.save(new Restaurant(request.restaurantName().strip()));
-		accounts.save(new Account(restaurant, email, passwordEncoder.encode(password)));
+		accounts.save(new Account(restaurant, email, passwordEncoder.encode(password), Role.OWNER));
 	}
 
 	// Spring Security calls this when someone logs in, then compares the password with the hash itself.
@@ -63,7 +63,7 @@ public class AccountService implements UserDetailsService {
 		Restaurant restaurant = account.getRestaurant();
 
 		return new SignedInUser(account.getEmail(), account.getPasswordHash(), restaurant.getId(),
-				restaurant.getName());
+				restaurant.getName(), account.getRole());
 	}
 
 	// Owner@Example.com and owner@example.com are the same person. Spring Security trims the email
