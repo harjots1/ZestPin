@@ -1,10 +1,10 @@
-<img src="docs/brand/logo.svg" alt="ServeOS logo: the letter S on a torn receipt" width="80">
+<img src="docs/brand/logo.svg" alt="ZestPin logo: the letter Z on a torn receipt" width="80">
 
-# ServeOS
+# ZestPin
 
 A simple way for independent restaurants to see whether they made money.
 
-ServeOS is in early development. It saves daily sales and expenses for each restaurant and calculates profit by day, week, month or year. See the [roadmap](ROADMAP.md) for what comes next.
+ZestPin is in early development. It saves daily sales and expenses for each restaurant and calculates profit by day, week, month or year. See the [roadmap](ROADMAP.md) for what comes next.
 
 > **Not ready for real data.** There are no backups or password reset yet, so run it only on your own computer with made-up numbers.
 
@@ -27,10 +27,11 @@ ServeOS is in early development. It saves daily sales and expenses for each rest
 | Dec 29, 2026 | Step 5, part 5: invite managers and staff with one-time links, and remove access right away. 60 backend and 46 website tests |
 | Dec 29, 2026 | Step 6, part 1: a professional front page with real product pictures, plans and common questions. 60 backend and 48 website tests |
 | Dec 29, 2026 | Step 6, part 2: a logo, used on the website and here |
+| Dec 29, 2026 | Step 6, part 3: the project, first called ServeOS, is now ZestPin, with a new logo. Older pictures still show the first name |
 
 **The front page** (the receipt uses made-up numbers)
 
-<img src="docs/screenshots/step-6-front-page.png" alt="ServeOS front page asking: Did your restaurant make money today? Beside it, a receipt ends with You made 601.65 dollars" width="820">
+<img src="docs/screenshots/step-6-front-page.png" alt="ZestPin front page asking: Did your restaurant make money today? Beside it, a receipt ends with You made 601.65 dollars" width="820">
 
 <img src="docs/screenshots/step-6-front-page-phone.png" alt="The same front page on a phone" width="270">
 
@@ -55,7 +56,7 @@ ServeOS is in early development. It saves daily sales and expenses for each rest
 
 ![JSON response showing sales, expenses and profit for December 22](docs/screenshots/step-3-profit.png)
 
-**Step 2: a saved day of sales, with the total worked out by ServeOS** (made-up numbers)
+**Step 2: a saved day of sales, with the total worked out by ZestPin** (made-up numbers)
 
 ![JSON response showing cash, card and delivery sales with a total of 1460.50](docs/screenshots/step-2-daily-sales.png)
 

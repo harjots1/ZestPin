@@ -1,4 +1,4 @@
-# ServeOS roadmap
+# ZestPin roadmap
 
 **Goal:** help independent restaurant owners understand their business without accounting or technical knowledge.
 
@@ -43,7 +43,7 @@ There are no dates. Each phase ends with something that works, and the next phas
 
 **Done when:** a day's sales can be entered in under 30 seconds, and any mistake can be fixed on the website.
 
-## Phase 2: ServeOS Secure, part 1
+## Phase 2: ZestPin Secure, part 1
 
 - [x] Accounts with secure password hashing (Spring Security)
 - [x] Limit repeated wrong passwords
@@ -63,11 +63,12 @@ There are no dates. Each phase ends with something that works, and the next phas
 - [ ] Reviews from real owners, with their permission, once the pilot has run. Never made-up ones
 - [ ] Contact page
 - [ ] Privacy policy and terms, checked before real restaurants sign up
-- [ ] Settle the name before charging anyone, because other restaurant software uses a similar one
+- [x] New name: ZestPin (first called ServeOS)
+- [ ] Trademark check on the name before charging anyone
 - [ ] Own web address
 - [ ] Preview picture when the link is shared
 
-**Done when:** a restaurant owner who has never heard of ServeOS can say what it does after 10 seconds on the page.
+**Done when:** a restaurant owner who has never heard of ZestPin can say what it does after 10 seconds on the page.
 
 ## Phase 3: Go online and pilot
 
@@ -87,7 +88,7 @@ There are no dates. Each phase ends with something that works, and the next phas
 - [ ] CSV export, then PDF
 - [ ] Receipt photos
 - [ ] Break-even calculator
-- [ ] Weekly email summary (ServeOS Pulse)
+- [ ] Weekly email summary (ZestPin Pulse)
 
 ## Phase 5: Delivery and Guard
 
@@ -98,16 +99,16 @@ There are no dates. Each phase ends with something that works, and the next phas
 
 ## Phase 6: Paid product
 
-Start only when several restaurants want to keep using ServeOS.
+Start only when several restaurants want to keep using ZestPin.
 
 - [ ] Decide prices with pilot owners
 - [ ] Free trial and subscription plans, shown on the front page
-- [ ] Stripe billing, so ServeOS never stores card numbers
+- [ ] Stripe billing, so ZestPin never stores card numbers
 - [ ] Session and device management, and suspicious login detection
 - [ ] Administrator security dashboard
 - [ ] Multiple locations
 
-## Phase 7: ServeOS Insights
+## Phase 7: ZestPin Insights
 
 - [ ] Plain-language questions and explained recommendations
 - [ ] Receipt reading (OCR) that sorts items such as chicken or rice, puts the rest under Other groceries, and is always confirmed by a person
@@ -117,8 +118,8 @@ The backend calculates every figure. AI only explains it and never invents a num
 
 ## Later, if restaurants ask
 
-- **ServeOS Menu:** recipe costs, dish profitability, price suggestions
-- **ServeOS Operations:** inventory, low-stock alerts, scheduling, labor costs, checklists
+- **ZestPin Menu:** recipe costs, dish profitability, price suggestions
+- **ZestPin Operations:** inventory, low-stock alerts, scheduling, labor costs, checklists
 - **Marketing:** draft posts and offers for slow days
 - Cash flow tracking, mobile notifications and official delivery integrations
 - English, Punjabi, Hindi, Spanish and Urdu (Urdu reads right to left)

@@ -1,5 +1,5 @@
 @echo off
-rem Starts the ServeOS website. Start the backend first. Press Ctrl+C to stop.
+rem Starts the ZestPin website. Start the backend first. Press Ctrl+C to stop.
 setlocal
 set "PATH=C:\Program Files\nodejs;%PATH%"
 cd /d "%~dp0frontend"

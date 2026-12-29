@@ -11,7 +11,7 @@ const PROBLEMS = {
 };
 
 function explain(problem) {
-  return PROBLEMS[problem.status] ?? 'We couldn’t reach ServeOS. Try again in a moment.';
+  return PROBLEMS[problem.status] ?? 'We couldn’t reach ZestPin. Try again in a moment.';
 }
 
 // What someone sees after opening an invite link.
@@ -68,7 +68,7 @@ export default function Join({ token, onSignedIn, onCancel }) {
         </button>
       )}
       <button type="button" className="wide" onClick={onCancel}>
-        Go to ServeOS
+        Go to ZestPin
       </button>
     </form>
   );

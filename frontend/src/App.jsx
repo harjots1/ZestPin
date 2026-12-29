@@ -98,7 +98,7 @@ export default function App() {
     <main className="page">
       <header className="top">
         <div>
-          <h1 className="brand">{user === null && !invite ? <a href="#">ServeOS</a> : 'ServeOS'}</h1>
+          <h1 className="brand">{user === null && !invite ? <a href="#">ZestPin</a> : 'ZestPin'}</h1>
           {user && !invite && <p className="hint">{user.restaurantName}</p>}
         </div>
         {user && !invite && (

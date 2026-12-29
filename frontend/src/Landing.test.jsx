@@ -24,6 +24,6 @@ it('takes a new owner from the front page to sign up', async () => {
 it('goes to log in and back to the front page', async () => {
   fireEvent.click(screen.getByRole('link', { name: 'Log in' }));
   expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('link', { name: 'ServeOS' }));
+  fireEvent.click(screen.getByRole('link', { name: 'ZestPin' }));
   expect(await screen.findByRole('heading', { name: 'Did your restaurant make money today?' })).toBeTruthy();
 });

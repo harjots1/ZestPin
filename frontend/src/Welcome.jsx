@@ -26,7 +26,7 @@ export default function Welcome({ startAsNew, onSignedIn }) {
       if (isNew) await signUp({ restaurantName, email, password });
       onSignedIn(await logIn(email, password));
     } catch (problem) {
-      setError(PROBLEMS[problem.status] ?? 'We couldn’t reach ServeOS. Try again in a moment.');
+      setError(PROBLEMS[problem.status] ?? 'We couldn’t reach ZestPin. Try again in a moment.');
       setSending(false);
     }
   }

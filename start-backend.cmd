@@ -1,5 +1,5 @@
 @echo off
-rem Starts the ServeOS database and backend. Press Ctrl+C to stop the backend.
+rem Starts the ZestPin database and backend. Press Ctrl+C to stop the backend.
 setlocal
 for /d %%D in ("C:\Program Files\Eclipse Adoptium\jdk-21*") do set "JAVA_HOME=%%~D"
 cd /d "%~dp0"

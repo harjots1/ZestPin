@@ -8,24 +8,24 @@ import './landing.css';
 const SHOWCASE = [
   {
     title: 'Closing time takes three numbers',
-    text: 'Type in cash, card and delivery sales. ServeOS adds them up, takes away your costs, and tells you if you made money.',
+    text: 'Type in cash, card and delivery sales. ZestPin adds them up, takes away your costs, and tells you if you made money.',
     points: ['Rent and electricity are split across the month', 'Fix a mistake any time', 'A reminder when a day of sales is missing'],
     picture: todayPicture,
-    alt: 'ServeOS showing a day with $1,460.50 in sales, $858.85 in expenses and $601.65 profit',
+    alt: 'ZestPin showing a day with $1,460.50 in sales, $858.85 in expenses and $601.65 profit',
   },
   {
     title: 'See where the money went',
     text: 'Staff, groceries, rent, utilities. Look at one day or a whole year and see what costs you the most.',
     points: ['Look back at any day, week, month or year', 'Name each cost your own way', 'A warning before the same bill is added twice'],
     picture: categoriesPicture,
-    alt: 'ServeOS showing a month of expenses with a bar for each category',
+    alt: 'ZestPin showing a month of expenses with a bar for each category',
   },
   {
     title: 'Share the work, keep profit private',
     text: 'Send your team a link so they can add sales from their own phones. Only you see profit and staff pay.',
     points: ['Staff add sales for today or yesterday', 'Managers handle sales and expenses', 'Remove someone and they’re logged out right away'],
     picture: peoplePicture,
-    alt: 'ServeOS showing the people at a restaurant and their roles',
+    alt: 'ZestPin showing the people at a restaurant and their roles',
   },
 ];
 
@@ -33,23 +33,23 @@ const PLANS = [
   {
     name: 'Early access',
     price: 'Free',
-    text: 'Everything ServeOS does today, while we’re still building it.',
+    text: 'Everything ZestPin does today, while we’re still building it.',
     points: ['Daily sales and expenses', 'Profit by day, week, month and year', 'Accounts for managers and staff', 'No card needed'],
     ready: true,
   },
   {
     name: 'Plus',
     price: 'Coming later',
-    text: 'For owners who want ServeOS to do more of the work. We haven’t set a price yet.',
+    text: 'For owners who want ZestPin to do more of the work. We haven’t set a price yet.',
     points: ['Receipt photos', 'Delivery app fees and payout checks', 'Alerts when supplier prices go up', 'More than one location'],
   },
 ];
 
 const QUESTIONS = [
-  ['Do I need to know accounting?', 'No. If you can read your card machine’s total at closing, you can use ServeOS.'],
-  ['Does it replace my accountant?', 'No. ServeOS gives you a daily estimate so you can make decisions sooner. It isn’t tax accounting.'],
+  ['Do I need to know accounting?', 'No. If you can read your card machine’s total at closing, you can use ZestPin.'],
+  ['Does it replace my accountant?', 'No. ZestPin gives you a daily estimate so you can make decisions sooner. It isn’t tax accounting.'],
   ['Can my staff see how much I make?', 'No. Staff can only add sales. Managers can see sales and expenses, but not profit or staff pay.'],
-  ['What if I forget to add a day?', 'Add it later. You can go back to any day, and ServeOS tells you when sales are missing.'],
+  ['What if I forget to add a day?', 'Add it later. You can go back to any day, and ZestPin tells you when sales are missing.'],
   ['Does it work on my phone?', 'Yes. Open it in your phone’s browser. There’s nothing to install.'],
 ];
 
@@ -89,7 +89,7 @@ export default function Landing() {
         <header className="bar-top">
           <a className="logo" href="#">
             <img src="/favicon.svg" alt="" width="32" height="32" />
-            ServeOS
+            ZestPin
           </a>
           <nav aria-label="Main">
             <a className="section-link" href="#how">How it works</a>
@@ -102,7 +102,7 @@ export default function Landing() {
           <div>
             <h1>Did your restaurant make money today?</h1>
             <p>
-              Add the day’s sales and what you spent. ServeOS gives you the answer in plain words, without a
+              Add the day’s sales and what you spent. ZestPin gives you the answer in plain words, without a
               spreadsheet.
             </p>
             <a className="cta" href="#signup">Get started free</a>
@@ -133,7 +133,7 @@ export default function Landing() {
         <section className="safe">
           <div>
             <h2>Your numbers stay yours</h2>
-            <p>Money is private, so ServeOS was built around that from the start.</p>
+            <p>Money is private, so ZestPin was built around that from the start.</p>
           </div>
           <ul>
             <li><strong>Separate restaurants</strong> Every request is checked, so no other restaurant can open your numbers.</li>
@@ -175,7 +175,7 @@ export default function Landing() {
       <footer>
         <h2>Know before you lock up tonight.</h2>
         <a className="cta" href="#signup">Get started free</a>
-        <p className="small">ServeOS gives estimates, not tax accounting.</p>
+        <p className="small">ZestPin gives estimates, not tax accounting.</p>
       </footer>
     </div>
   );

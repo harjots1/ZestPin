@@ -72,7 +72,7 @@ export default function Home({ view, onView, onAddSales, onEditSales, onAddExpen
       <section className="card result" aria-live="polite">
         {failed && (
           <>
-            <p>We couldn’t load your profit. Check that ServeOS is running, then try again.</p>
+            <p>We couldn’t load your profit. Check that ZestPin is running, then try again.</p>
             <button type="button" className="retry" onClick={() => setAttempt(attempt + 1)}>
               Try again
             </button>
