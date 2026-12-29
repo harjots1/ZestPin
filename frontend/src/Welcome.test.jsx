@@ -66,7 +66,7 @@ it('logs in and out', async () => {
 it('does not say whether the email or the password was wrong', async () => {
   answers.login = 401;
   logIn();
-  expect(await screen.findByText('That email and password don’t match.')).toBeTruthy();
+  expect(await screen.findByText('That email and password don’t match. Check both and try again.')).toBeTruthy();
 });
 
 it('creates an account and logs in', async () => {
