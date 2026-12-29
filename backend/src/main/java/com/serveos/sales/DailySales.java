@@ -72,4 +72,11 @@ public class DailySales {
 		return cashSales.add(cardSales).add(deliverySales);
 	}
 
+	void change(LocalDate saleDate, BigDecimal cashSales, BigDecimal cardSales, BigDecimal deliverySales) {
+		this.saleDate = saleDate;
+		this.cashSales = cashSales;
+		this.cardSales = cardSales;
+		this.deliverySales = deliverySales;
+	}
+
 }

@@ -5,6 +5,7 @@ import static com.serveos.TestUsers.ownerOf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -94,6 +95,44 @@ class DailySalesApiTests {
 			.andExpect(status().isNoContent());
 		// The day is free again, so the corrected numbers can be added.
 		addSales(owner, "900.00").andExpect(status().isCreated());
+	}
+
+	@Test
+	void changesADayOfSales() throws Exception {
+		Long owner = newRestaurant("Owner");
+		Long other = newRestaurant("Other");
+		addSales(owner, "850.00").andExpect(status().isCreated());
+		Long salesId = dailySales.findByRestaurantIdOrderBySaleDateDesc(owner).getFirst().getId();
+
+		changeSales(owner, salesId, "2026-12-22", "900.00").andExpect(status().isOk())
+			.andExpect(jsonPath("$.total").value(1110.50));
+		changeSales(owner, salesId, "2026-12-21", "900.00").andExpect(status().isOk())
+			.andExpect(jsonPath("$.date").value("2026-12-21"));
+		changeSales(owner, salesId, "2026-12-21", "-1").andExpect(status().isBadRequest());
+		changeSales(other, salesId, "2026-12-21", "1.00").andExpect(status().isNotFound());
+	}
+
+	@Test
+	void doesNotMoveSalesOntoADayThatHasSales() throws Exception {
+		Long id = newRestaurant("Test Restaurant");
+		addSales(id, "850.00").andExpect(status().isCreated());
+		Long salesId = dailySales.findByRestaurantIdOrderBySaleDateDesc(id).getFirst().getId();
+		changeSales(id, salesId, "2026-12-21", "850.00").andExpect(status().isOk());
+		addSales(id, "100.00").andExpect(status().isCreated());
+
+		changeSales(id, salesId, "2026-12-22", "850.00").andExpect(status().isConflict());
+	}
+
+	private ResultActions changeSales(Long restaurantId, Long salesId, String date, String cardSales)
+			throws Exception {
+		String json = """
+				{"date": "%s", "cashSales": 0, "cardSales": %s, "deliverySales": 210.50}
+				""".formatted(date, cardSales);
+
+		return mvc.perform(put("/api/restaurants/{id}/daily-sales/{salesId}", restaurantId, salesId)
+			.with(ownerOf(restaurantId))
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json));
 	}
 
 	private Long newRestaurant(String name) {

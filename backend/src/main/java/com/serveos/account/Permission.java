@@ -3,7 +3,7 @@ package com.serveos.account;
 // Something a role may be allowed to do.
 public enum Permission {
 
-	ADD_TODAYS_SALES,
+	ADD_RECENT_SALES,
 	MANAGE_SALES,
 	MANAGE_EXPENSES,
 	SEE_STAFF_PAY,

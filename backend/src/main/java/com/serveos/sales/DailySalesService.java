@@ -28,7 +28,7 @@ public class DailySalesService {
 	@Transactional
 	public DailySalesResponse add(Long restaurantId, Role role, DailySalesRequest request) {
 		if (!canAddFor(role, request.date(), LocalDate.now())) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only add today's sales");
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only add sales for today or yesterday");
 		}
 		Restaurant restaurant = findRestaurant(restaurantId);
 
@@ -54,17 +54,32 @@ public class DailySalesService {
 	}
 
 	@Transactional
-	public void delete(Long restaurantId, Long salesId) {
-		// Look for both IDs, so one restaurant can't delete another's sales by guessing a number.
-		DailySales sales = dailySales.findByIdAndRestaurantId(salesId, restaurantId)
-			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sales not found"));
+	public DailySalesResponse update(Long restaurantId, Long salesId, DailySalesRequest request) {
+		DailySales sales = findSales(restaurantId, salesId);
+		boolean movesToAnotherDay = !sales.getSaleDate().equals(request.date());
+		if (movesToAnotherDay && dailySales.existsByRestaurantIdAndSaleDate(restaurantId, request.date())) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Sales for this day were already added");
+		}
 
-		dailySales.delete(sales);
+		// No save() needed: Hibernate notices the change and updates the row when the method ends.
+		sales.change(request.date(), request.cashSales(), request.cardSales(), request.deliverySales());
+		return DailySalesResponse.from(sales);
 	}
 
-	// Owners and managers may add any day. Staff may add only today.
+	@Transactional
+	public void delete(Long restaurantId, Long salesId) {
+		dailySales.delete(findSales(restaurantId, salesId));
+	}
+
+	// Owners and managers may add any day. Staff may add today, or yesterday when closing runs past midnight.
 	static boolean canAddFor(Role role, LocalDate date, LocalDate today) {
-		return role.can(Permission.MANAGE_SALES) || date.equals(today);
+		return role.can(Permission.MANAGE_SALES) || date.equals(today) || date.equals(today.minusDays(1));
+	}
+
+	// Look for both IDs, so one restaurant can't touch another's sales by guessing a number.
+	private DailySales findSales(Long restaurantId, Long salesId) {
+		return dailySales.findByIdAndRestaurantId(salesId, restaurantId)
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sales not found"));
 	}
 
 	private Restaurant findRestaurant(Long restaurantId) {

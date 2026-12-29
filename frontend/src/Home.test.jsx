@@ -1,7 +1,14 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import Home from './Home.jsx';
+import RealHome from './Home.jsx';
+
+// App.jsx normally remembers the view.
+function Home(props) {
+  const [view, setView] = useState({ period: 'DAY', date: null });
+  return <RealHome view={view} onView={setView} {...props} />;
+}
 
 function reply(body, ok = true) {
   return Promise.resolve({ ok, status: ok ? 200 : 500, json: () => Promise.resolve(body) });

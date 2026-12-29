@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { formatMoney } from './format.js';
 
 // Lists saved sales or expenses. Each entry needs an id, label, details, counted amount and full amount.
-export default function EntryList({ title, entries, onDelete, onRemoved }) {
+// The Edit button appears only when onEdit is given.
+export default function EntryList({ title, entries, onEdit, onDelete, onRemoved }) {
   // Which entry is asking "are you sure?"
   const [confirmingId, setConfirmingId] = useState(null);
   const [removing, setRemoving] = useState(false);
@@ -45,6 +46,17 @@ export default function EntryList({ title, entries, onDelete, onRemoved }) {
                 ))}
               </div>
               <strong className="number">{formatMoney(counted)}</strong>
+              {confirmingId !== id && onEdit && (
+                <button
+                  type="button"
+                  className="quiet"
+                  disabled={removing}
+                  aria-label={`Edit ${label}, ${formatMoney(amount)}`}
+                  onClick={() => onEdit(id)}
+                >
+                  Edit
+                </button>
+              )}
               {confirmingId !== id && (
                 <button
                   type="button"

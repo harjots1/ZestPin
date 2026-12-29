@@ -5,10 +5,12 @@ import { expenseEntry, salesEntry } from './entries.js';
 import EntryList from './EntryList.jsx';
 import { toDateText } from './format.js';
 import Mover from './Mover.jsx';
+import { getRange } from './periods.js';
 
 // Managers see and fix one month of entries. Profit and staff pay stay with the owner.
-export default function ManagerHome({ onAddSales, onAddExpense, onMessage }) {
-  const [date, setDate] = useState(() => new Date());
+export default function ManagerHome({ view, onView, onAddSales, onEditSales, onAddExpense, onMessage }) {
+  const now = new Date();
+  const date = view.date ?? now;
   const [saved, setSaved] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -46,7 +48,7 @@ export default function ManagerHome({ onAddSales, onAddExpense, onMessage }) {
         <button type="button" className="primary" onClick={onAddSales}>Add sales</button>
         <button type="button" onClick={onAddExpense}>Add expense</button>
       </div>
-      <Mover period="MONTH" date={date} onMove={setDate} />
+      <Mover period="MONTH" date={date} onMove={(newDate) => onView({ ...view, date: getRange('MONTH', newDate, now).isCurrent ? null : newDate })} />
 
       {failed && (
         <section className="card">
@@ -64,6 +66,7 @@ export default function ManagerHome({ onAddSales, onAddExpense, onMessage }) {
         <EntryList
           title="Sales"
           entries={sales.map(salesEntry)}
+          onEdit={(id) => onEditSales(sales.find((entry) => entry.id === id))}
           onDelete={deleteDailySales}
           onRemoved={() => reload('Sales removed.')}
         />

@@ -6,8 +6,8 @@ import java.util.Set;
 public enum Role {
 
 	OWNER(Set.of(Permission.values())),
-	MANAGER(Set.of(Permission.ADD_TODAYS_SALES, Permission.MANAGE_SALES, Permission.MANAGE_EXPENSES)),
-	STAFF(Set.of(Permission.ADD_TODAYS_SALES));
+	MANAGER(Set.of(Permission.ADD_RECENT_SALES, Permission.MANAGE_SALES, Permission.MANAGE_EXPENSES)),
+	STAFF(Set.of(Permission.ADD_RECENT_SALES));
 
 	private final Set<Permission> permissions;
 

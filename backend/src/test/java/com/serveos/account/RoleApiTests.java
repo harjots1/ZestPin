@@ -7,6 +7,7 @@ import static com.serveos.account.Role.STAFF;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -86,26 +87,29 @@ class RoleApiTests {
 	}
 
 	@Test
-	void staffAddOnlyTodaysSales() throws Exception {
+	void staffAddOnlyTodayOrYesterday() throws Exception {
 		LocalDate today = LocalDate.now();
 
-		addSales(STAFF, today.minusDays(1), REFUSED);
+		addSales(STAFF, today.minusDays(2), REFUSED);
 		addSales(STAFF, today.plusDays(1), REFUSED);
 		addSales(STAFF, today, CREATED);
-		addSales(MANAGER, today.minusDays(1), CREATED);
-		addSales(OWNER, today.minusDays(2), CREATED);
+		addSales(STAFF, today.minusDays(1), CREATED);
+		addSales(MANAGER, today.minusDays(2), CREATED);
+		addSales(OWNER, today.minusDays(3), CREATED);
 	}
 
 	@Test
-	void staffCannotRemoveSalesOrTouchExpenses() throws Exception {
+	void staffCannotChangeSalesOrTouchExpenses() throws Exception {
 		Long salesId = dailySales.save(new DailySales(restaurant, LocalDate.now(), BigDecimal.TEN, BigDecimal.ZERO,
 				BigDecimal.ZERO)).getId();
 		Long expenseId = addExpenseRow(ExpenseCategory.FOOD);
 
+		changeSales(STAFF, salesId, REFUSED);
 		remove(STAFF, "/daily-sales/" + salesId, REFUSED);
 		remove(STAFF, "/expenses/" + expenseId, REFUSED);
 		addExpense(STAFF, "FOOD", REFUSED);
 
+		changeSales(MANAGER, salesId, ALLOWED);
 		remove(MANAGER, "/daily-sales/" + salesId, 204);
 		remove(MANAGER, "/expenses/" + expenseId, 204);
 		addExpense(MANAGER, "FOOD", CREATED);
@@ -145,6 +149,15 @@ class RoleApiTests {
 		send(role, "/daily-sales", """
 				{"date": "%s", "cashSales": 1, "cardSales": 0, "deliverySales": 0}
 				""".formatted(date), expected);
+	}
+
+	private void changeSales(Role role, Long salesId, int expected) throws Exception {
+		String json = """
+				{"date": "%s", "cashSales": 2, "cardSales": 0, "deliverySales": 0}
+				""".formatted(LocalDate.now());
+		mvc.perform(put(home + "/daily-sales/" + salesId).with(signedInAs(role, restaurant.getId()))
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json)).andExpect(status().is(expected));
 	}
 
 	private void addExpense(Role role, String category, int expected) throws Exception {

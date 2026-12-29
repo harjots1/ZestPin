@@ -21,14 +21,16 @@ ServeOS is in early development. It saves daily sales and expenses for each rest
 | Dec 29, 2026 | Step 5, part 1: accounts, login and logout, and each owner can open only their own restaurant. 43 backend and 38 website tests |
 | Dec 29, 2026 | Step 5, part 2: only 5 login tries every 15 minutes for each email. 46 backend and 39 website tests |
 | Dec 29, 2026 | Step 5, part 3: owner, manager and staff roles, and only the owner sees profit. 51 backend and 41 website tests |
+| Dec 29, 2026 | Step 5, part 4: edit a day of sales, and staff can add yesterday when closing runs late. 53 backend and 42 website tests |
 
-**The website so far: signing up, the login limit, the manager and staff screens, where the money went, a month with its expenses, a full year, Add sales, and the warning before adding an expense twice** (made-up numbers)
+**The website so far: signing up, the login limit, the manager and staff screens, editing sales, where the money went, a month with its expenses, a full year, Add sales, and the warning before adding an expense twice** (made-up numbers)
 
 <p>
   <img src="docs/screenshots/step-5-sign-up.png" alt="Create your account screen with restaurant name, email and password" width="270">
   <img src="docs/screenshots/step-5-login-limit.png" alt="Log in screen saying too many tries, wait 15 minutes, then try again" width="270">
   <img src="docs/screenshots/step-5-manager.png" alt="Manager screen listing one month of sales and expenses, without profit" width="270">
-  <img src="docs/screenshots/step-5-staff.png" alt="Staff screen that can only add sales for today" width="270">
+  <img src="docs/screenshots/step-5-staff.png" alt="Staff screen that can only add sales for today or yesterday" width="270">
+  <img src="docs/screenshots/step-5-edit-sales.png" alt="Edit sales screen with the saved date and amounts filled in" width="270">
   <img src="docs/screenshots/step-4-categories.png" alt="November 2026 with profit and a bar for each expense category: staff, groceries, rent, utilities and other" width="270">
   <img src="docs/screenshots/step-4-expense-list.png" alt="Home screen showing this month, a note that sales are missing for 20 days, and a list of expenses with Remove buttons" width="270">
   <img src="docs/screenshots/step-4-year.png" alt="Year view of 2025 with sales, expenses and profit for all 12 months" width="270">
@@ -72,8 +74,8 @@ The backend checks these rules on every request. The website only hides what a r
 
 | | Owner | Manager | Staff |
 |---|---|---|---|
-| Add today's sales | Yes | Yes | Yes |
-| Add sales for other days, see and remove sales | Yes | Yes | No |
+| Add sales for today or yesterday | Yes | Yes | Yes |
+| Add sales for other days, and see, edit and remove sales | Yes | Yes | No |
 | Add, see and remove everyday expenses | Yes | Yes | No |
 | See and change staff pay | Yes | No | No |
 | See profit | Yes | No | No |
@@ -98,6 +100,7 @@ You need Java 21 (Eclipse Temurin), Node.js and Docker Desktop.
 | GET | `/api/auth/me` | Who is signed in |
 | GET | `/api/restaurants/{id}/daily-sales` | List daily sales |
 | POST | `/api/restaurants/{id}/daily-sales` | Add one day's sales |
+| PUT | `/api/restaurants/{id}/daily-sales/{salesId}` | Change one day's sales |
 | DELETE | `/api/restaurants/{id}/daily-sales/{salesId}` | Delete one day's sales |
 | GET | `/api/restaurants/{id}/expenses` | List expenses |
 | POST | `/api/restaurants/{id}/expenses` | Add an expense |

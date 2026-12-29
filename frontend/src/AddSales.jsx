@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { addDailySales } from './api.js';
+import { addDailySales, changeDailySales } from './api.js';
 import { formatMoney, parseMoney, toDateText } from './format.js';
 import MoneyInput from './MoneyInput.jsx';
 
@@ -9,13 +9,20 @@ function amountOrZero(text) {
   return text.trim() === '' ? 0 : parseMoney(text);
 }
 
-// Staff can only add today, so they don't see the date box. The backend checks this too.
-export default function AddSales({ onlyToday = false, onSaved, onCancel }) {
-  const today = toDateText(new Date());
-  const [date, setDate] = useState(today);
-  const [cash, setCash] = useState('');
-  const [card, setCard] = useState('');
-  const [delivery, setDelivery] = useState('');
+function boxText(amount) {
+  return amount ? String(amount) : '';
+}
+
+// Pass "sales" to edit a saved day. Staff get onlyRecent: today or yesterday. The backend checks that too.
+export default function AddSales({ sales = null, onlyRecent = false, onSaved, onCancel }) {
+  const now = new Date();
+  const today = toDateText(now);
+  const yesterday = toDateText(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+
+  const [date, setDate] = useState(sales?.date ?? today);
+  const [cash, setCash] = useState(boxText(sales?.cashSales));
+  const [card, setCard] = useState(boxText(sales?.cardSales));
+  const [delivery, setDelivery] = useState(boxText(sales?.deliverySales));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -34,11 +41,12 @@ export default function AddSales({ onlyToday = false, onSaved, onCancel }) {
       return;
     }
 
+    const entry = { date, cashSales: amounts[0], cardSales: amounts[1], deliverySales: amounts[2] };
     setSaving(true);
     setError('');
     try {
-      await addDailySales({ date: onlyToday ? toDateText(new Date()) : date, cashSales: amounts[0], cardSales: amounts[1], deliverySales: amounts[2] });
-      onSaved('Sales saved.');
+      await (sales ? changeDailySales(sales.id, entry) : addDailySales(entry));
+      onSaved(sales ? 'Sales updated.' : 'Sales saved.');
     } catch (problem) {
       setError(
         problem.status === 409
@@ -51,10 +59,18 @@ export default function AddSales({ onlyToday = false, onSaved, onCancel }) {
 
   return (
     <form className="card" onSubmit={save}>
-      <h2 className="title">{onlyToday ? 'Add today’s sales' : 'Add sales'}</h2>
+      <h2 className="title">{sales ? 'Edit sales' : 'Add sales'}</h2>
       <p className="hint">Leave out sales tax and tips.</p>
 
-      {!onlyToday && (
+      {onlyRecent ? (
+        <label className="field">
+          Which day?
+          <select value={date} onChange={(event) => setDate(event.target.value)}>
+            <option value={today}>Today</option>
+            <option value={yesterday}>Yesterday</option>
+          </select>
+        </label>
+      ) : (
         <label className="field">
           Date
           <input type="date" required max={today} value={date} onChange={(event) => setDate(event.target.value)} />
@@ -71,7 +87,7 @@ export default function AddSales({ onlyToday = false, onSaved, onCancel }) {
       {error && <p role="alert" className="error">{error}</p>}
       <div className="actions">
         <button type="submit" className="primary" disabled={saving}>
-          {saving ? 'Saving…' : 'Save sales'}
+          {saving ? 'Saving…' : sales ? 'Save changes' : 'Save sales'}
         </button>
         <button type="button" onClick={onCancel}>Cancel</button>
       </div>

@@ -38,7 +38,7 @@ public class SecurityConfig {
 				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/auth/signup").permitAll()
 				.requestMatchers("/api/auth/me").authenticated()
-				.requestMatchers(HttpMethod.POST, RESTAURANT + "/daily-sales").access(allows(Permission.ADD_TODAYS_SALES))
+				.requestMatchers(HttpMethod.POST, RESTAURANT + "/daily-sales").access(allows(Permission.ADD_RECENT_SALES))
 				.requestMatchers(RESTAURANT + "/daily-sales/**").access(allows(Permission.MANAGE_SALES))
 				.requestMatchers(RESTAURANT + "/expenses/**").access(allows(Permission.MANAGE_EXPENSES))
 				.requestMatchers(RESTAURANT + "/profit/**").access(allows(Permission.SEE_PROFIT))

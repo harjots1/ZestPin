@@ -20,7 +20,8 @@ There are no dates. Each phase ends with something that works, and the next phas
 - [ ] Move the website from JavaScript to TypeScript
 - [ ] Run all tests on GitHub after every push (GitHub Actions)
 - [x] See and remove sales and expenses
-- [ ] Correct an entry without removing it first
+- [x] Edit sales without removing them first
+- [ ] Edit expenses without removing them first
 - [x] Show where the money went, by category
 - [x] Name what was paid inside a category, such as Electricity, or type your own
 - [ ] Employees with hourly, weekly, monthly or yearly pay, counted automatically (fictional people until Phase 2 is done)

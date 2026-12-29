@@ -9,15 +9,16 @@ import MonthList from './MonthList.jsx';
 import Mover from './Mover.jsx';
 import { getRange, PERIODS, shift } from './periods.js';
 
-export default function Home({ onAddSales, onAddExpense, onMessage }) {
+// App.jsx remembers the view, so you come back to the same month after editing. A null date means today.
+export default function Home({ view, onView, onAddSales, onEditSales, onAddExpense, onMessage }) {
   // State is what the screen remembers. Changing it makes React redraw the screen.
-  const [period, setPeriod] = useState('DAY');
-  const [date, setDate] = useState(() => new Date());
   const [result, setResult] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   const now = new Date();
+  const { period } = view;
+  const date = view.date ?? now;
   const range = getRange(period, date, now);
   const lastDay = toDateText(range.end);
 
@@ -46,9 +47,12 @@ export default function Home({ onAddSales, onAddExpense, onMessage }) {
     setAttempt(attempt + 1);
   }
 
+  function show(newPeriod, newDate) {
+    onView({ period: newPeriod, date: getRange(newPeriod, newDate, now).isCurrent ? null : newDate });
+  }
+
   function openMonth(month) {
-    setDate(shift('MONTH', new Date(range.start.getFullYear(), month - 1, 1), 0, now));
-    setPeriod('MONTH');
+    show('MONTH', shift('MONTH', new Date(range.start.getFullYear(), month - 1, 1), 0, now));
   }
 
   const summary = result?.summary;
@@ -57,13 +61,13 @@ export default function Home({ onAddSales, onAddExpense, onMessage }) {
     <>
       <div className="periods" role="group" aria-label="Choose a period">
         {PERIODS.map(({ value, label }) => (
-          <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>
+          <button key={value} type="button" aria-pressed={period === value} onClick={() => onView({ ...view, period: value })}>
             {label}
           </button>
         ))}
       </div>
 
-      <Mover period={period} date={date} onMove={setDate} />
+      <Mover period={period} date={date} onMove={(newDate) => show(period, newDate)} />
 
       <section className="card result" aria-live="polite">
         {failed && (
@@ -92,6 +96,7 @@ export default function Home({ onAddSales, onAddExpense, onMessage }) {
             <EntryList
               title="Your sales"
               entries={summary.salesLines.map(salesEntry)}
+              onEdit={(id) => onEditSales(summary.salesLines.find((line) => line.id === id))}
               onDelete={deleteDailySales}
               onRemoved={() => reload('Sales removed.')}
             />

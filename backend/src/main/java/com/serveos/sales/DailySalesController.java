@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -38,6 +39,12 @@ public class DailySalesController {
 	public DailySalesResponse add(@PathVariable Long restaurantId, @AuthenticationPrincipal SignedInUser user,
 			@Valid @RequestBody DailySalesRequest request) {
 		return service.add(restaurantId, user.getRole(), request);
+	}
+
+	@PutMapping("/{salesId}")
+	public DailySalesResponse update(@PathVariable Long restaurantId, @PathVariable Long salesId,
+			@Valid @RequestBody DailySalesRequest request) {
+		return service.update(restaurantId, salesId, request);
 	}
 
 	@DeleteMapping("/{salesId}")

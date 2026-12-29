@@ -62,9 +62,9 @@ async function request(path, options) {
   }
 }
 
-function post(path, body) {
+function sendJson(method, path, body) {
   return request(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
@@ -83,7 +83,7 @@ export function getExpenses() {
 }
 
 export function addExpense(expense) {
-  return post('/expenses', expense);
+  return sendJson('POST', '/expenses', expense);
 }
 
 export function deleteExpense(id) {
@@ -95,7 +95,11 @@ export function getDailySales() {
 }
 
 export function addDailySales(sales) {
-  return post('/daily-sales', sales);
+  return sendJson('POST', '/daily-sales', sales);
+}
+
+export function changeDailySales(id, sales) {
+  return sendJson('PUT', `/daily-sales/${id}`, sales);
 }
 
 export function deleteDailySales(id) {

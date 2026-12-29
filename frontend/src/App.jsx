@@ -7,10 +7,14 @@ import Home from './Home.jsx';
 import ManagerHome from './ManagerHome.jsx';
 import Welcome from './Welcome.jsx';
 
+const TODAY = { period: 'DAY', date: null };
+
 export default function App() {
   // undefined means "still checking", and null means nobody is signed in.
   const [user, setUser] = useState(undefined);
   const [screen, setScreen] = useState('home');
+  const [view, setView] = useState(TODAY);
+  const [editedSales, setEditedSales] = useState(null);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -35,6 +39,7 @@ export default function App() {
 
   function signedIn(account) {
     setUser(account);
+    setView(TODAY);
     goHome();
   }
 
@@ -51,8 +56,16 @@ export default function App() {
   // These only choose what to show. The backend decides what each role can really do.
   const isOwner = user?.role === 'OWNER';
   const isManager = user?.role === 'MANAGER';
+  function openSales(sales) {
+    setEditedSales(sales);
+    open('sales');
+  }
+
   const actions = {
-    onAddSales: () => open('sales'),
+    view,
+    onView: setView,
+    onAddSales: () => openSales(null),
+    onEditSales: openSales,
     onAddExpense: () => open('expense'),
     onMessage: setMessage,
   };
@@ -77,10 +90,15 @@ export default function App() {
       {isOwner && screen === 'home' && <Home {...actions} />}
       {isManager && screen === 'home' && <ManagerHome {...actions} />}
       {user && !isOwner && !isManager && screen === 'home' && (
-        <button type="button" className="primary wide" onClick={actions.onAddSales}>Add today’s sales</button>
+        <button type="button" className="primary wide" onClick={actions.onAddSales}>Add sales</button>
       )}
       {user && screen === 'sales' && (
-        <AddSales onlyToday={!isOwner && !isManager} onSaved={goHome} onCancel={() => goHome()} />
+        <AddSales
+          sales={editedSales}
+          onlyRecent={!isOwner && !isManager}
+          onSaved={goHome}
+          onCancel={() => goHome()}
+        />
       )}
       {(isOwner || isManager) && screen === 'expense' && (
         <AddExpense canAddPay={isOwner} onSaved={goHome} onCancel={() => goHome()} />
