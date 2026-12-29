@@ -4,7 +4,7 @@ A simple way for independent restaurants to see whether they made money.
 
 ServeOS is in early development. It saves daily sales and expenses for each restaurant and calculates profit by day, week, month or year. See the [roadmap](ROADMAP.md) for what comes next.
 
-> **Not ready for real data.** There is no login yet, so run it only on your own computer with made-up numbers.
+> **Not ready for real data.** There are no backups or password reset yet, so run it only on your own computer with made-up numbers.
 
 ## Progress
 
@@ -23,6 +23,13 @@ ServeOS is in early development. It saves daily sales and expenses for each rest
 | Dec 29, 2026 | Step 5, part 3: owner, manager and staff roles, and only the owner sees profit. 51 backend and 41 website tests |
 | Dec 29, 2026 | Step 5, part 4: edit a day of sales, and staff can add yesterday when closing runs late. 53 backend and 42 website tests |
 | Dec 29, 2026 | Step 5, part 5: invite managers and staff with one-time links, and remove access right away. 60 backend and 46 website tests |
+| Dec 29, 2026 | Step 6, part 1: a professional front page with real product pictures, plans and common questions. 60 backend and 48 website tests |
+
+**The front page** (the receipt uses made-up numbers)
+
+<img src="docs/screenshots/step-6-front-page.png" alt="ServeOS front page asking: Did your restaurant make money today? Beside it, a receipt ends with You made 601.65 dollars" width="820">
+
+<img src="docs/screenshots/step-6-front-page-phone.png" alt="The same front page on a phone" width="270">
 
 **The website so far: signing up, the login limit, managing people, joining from an invite, the manager and staff screens, editing sales, where the money went, a month with its expenses, a full year, Add sales, and the warning before adding an expense twice** (made-up numbers)
 

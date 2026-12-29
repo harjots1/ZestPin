@@ -6,12 +6,23 @@
 
 There are no dates. Each phase ends with something that works, and the next phase starts only when the "Done when" line is true.
 
+## Up next, in order
+
+1. Audit log: who added, changed or removed each sale and expense
+2. Edit expenses
+3. Employees and pay
+4. Match the design inside the app to the new front page, with dark mode
+5. Tests on GitHub after every push, then TypeScript
+6. Password reset, backups and hosting, so the pilot can start
+
 ## Done
 
 - [x] First running backend
 - [x] Daily sales and expenses saved in PostgreSQL, each row linked to one restaurant
 - [x] Profit by day, week and month, with costs such as rent split across the month
 - [x] Website Home screen
+- [x] Sign-up, login, roles and invites
+- [x] Professional front page
 
 ## Phase 1: Finish the everyday basics
 
@@ -44,6 +55,18 @@ There are no dates. Each phase ends with something that works, and the next phas
 
 **Done when:** tests prove that one restaurant can't see or change another's data, and staff can't open owner-only pages.
 
+## Public website
+
+- [x] Front page with real product pictures, how it works, privacy, plans and common questions
+- [ ] Restaurant photos, with permission from whoever took them
+- [ ] Reviews from real owners, with their permission, once the pilot has run. Never made-up ones
+- [ ] Contact page
+- [ ] Privacy policy and terms, checked before real restaurants sign up
+- [ ] Own web address
+- [ ] Preview picture when the link is shared
+
+**Done when:** a restaurant owner who has never heard of ServeOS can say what it does after 10 seconds on the page.
+
 ## Phase 3: Go online and pilot
 
 - [ ] Hosting with HTTPS, and the demo data removed
@@ -75,7 +98,8 @@ There are no dates. Each phase ends with something that works, and the next phas
 
 Start only when several restaurants want to keep using ServeOS.
 
-- [ ] Sign-up, free trial and subscription plans
+- [ ] Decide prices with pilot owners
+- [ ] Free trial and subscription plans, shown on the front page
 - [ ] Stripe billing, so ServeOS never stores card numbers
 - [ ] Session and device management, and suspicious login detection
 - [ ] Administrator security dashboard

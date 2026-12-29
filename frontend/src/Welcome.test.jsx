@@ -30,6 +30,7 @@ beforeEach(async () => {
     if (!signedIn) return answer(url.endsWith('/logout') ? 204 : 401);
     return answer(200, { sales: 10, expenses: 0, profit: 10, daysWithoutSales: 0, salesLines: [], expenseLines: [], categoryTotals: [] });
   });
+  window.history.replaceState(null, '', '/#login');
   render(<App />);
   await screen.findByRole('heading', { name: 'Log in' });
 });
@@ -37,6 +38,7 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.history.replaceState(null, '', '/');
 });
 
 function press(name) {

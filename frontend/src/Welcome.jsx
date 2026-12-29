@@ -10,8 +10,8 @@ const PROBLEMS = {
   429: 'Too many tries. Wait 15 minutes, then try again.',
 };
 
-export default function Welcome({ onSignedIn }) {
-  const [isNew, setIsNew] = useState(false);
+export default function Welcome({ startAsNew, onSignedIn }) {
+  const [isNew, setIsNew] = useState(startAsNew);
   const [restaurantName, setRestaurantName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

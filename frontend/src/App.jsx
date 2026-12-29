@@ -5,21 +5,19 @@ import AddSales from './AddSales.jsx';
 import { getMe, logOut, onSignedOut } from './api.js';
 import Home from './Home.jsx';
 import Join from './Join.jsx';
+import Landing from './Landing.jsx';
 import ManagerHome from './ManagerHome.jsx';
 import People from './People.jsx';
 import Welcome from './Welcome.jsx';
 
 const TODAY = { period: 'DAY', date: null };
 
-// An invite link ends with #invite=SECRET
-function inviteInAddress() {
-  return new URLSearchParams(window.location.hash.slice(1)).get('invite');
-}
-
 export default function App() {
   // undefined means "still checking", and null means nobody is signed in.
   const [user, setUser] = useState(undefined);
-  const [invite, setInvite] = useState(inviteInAddress);
+  // The part of the address after #: #login, #signup, or #invite=SECRET
+  const [address, setAddress] = useState(window.location.hash);
+  const invite = new URLSearchParams(address.slice(1)).get('invite');
   const [screen, setScreen] = useState('home');
   const [view, setView] = useState(TODAY);
   const [editedSales, setEditedSales] = useState(null);
@@ -28,6 +26,7 @@ export default function App() {
   useEffect(() => {
     onSignedOut(() => {
       setUser(null);
+      goTo('#login');
       setMessage('Please log in again.');
     });
     getMe()
@@ -35,16 +34,16 @@ export default function App() {
       .catch(() => setUser(null));
   }, []);
 
-  // Opening an invite link in a tab that already shows ServeOS doesn't reload the page.
+  // Links that only change the part after # don't reload the page.
   useEffect(() => {
-    const check = () => setInvite(inviteInAddress());
+    const check = () => setAddress(window.location.hash);
     window.addEventListener('hashchange', check);
     return () => window.removeEventListener('hashchange', check);
   }, []);
 
-  function closeInvite() {
-    window.history.replaceState(null, '', window.location.pathname);
-    setInvite(null);
+  function goTo(hash) {
+    window.history.replaceState(null, '', window.location.pathname + hash);
+    setAddress(hash);
   }
 
   function open(name) {
@@ -58,7 +57,7 @@ export default function App() {
   }
 
   function signedIn(account) {
-    closeInvite();
+    goTo('');
     setUser(account);
     setView(TODAY);
     goHome();
@@ -68,6 +67,7 @@ export default function App() {
     try {
       await logOut();
       setUser(null);
+      goTo('#login');
       setMessage('You’re logged out.');
     } catch {
       setMessage('We couldn’t log you out. Try again.');
@@ -91,11 +91,14 @@ export default function App() {
     onMessage: setMessage,
   };
 
+  const wantsAccount = address === '#login' || address === '#signup';
+  if (user === null && !invite && !wantsAccount) return <Landing />;
+
   return (
     <main className="page">
       <header className="top">
         <div>
-          <h1 className="brand">ServeOS</h1>
+          <h1 className="brand">{user === null && !invite ? <a href="#">ServeOS</a> : 'ServeOS'}</h1>
           {user && !invite && <p className="hint">{user.restaurantName}</p>}
         </div>
         {user && !invite && (
@@ -113,11 +116,11 @@ export default function App() {
       </header>
       <p role="status" className="saved">{message}</p>
 
-      {invite && <Join token={invite} onSignedIn={signedIn} onCancel={closeInvite} />}
+      {invite && <Join token={invite} onSignedIn={signedIn} onCancel={() => goTo('')} />}
       {!invite && (
         <>
           {user === undefined && <p>Loading…</p>}
-          {user === null && <Welcome onSignedIn={signedIn} />}
+          {user === null && <Welcome key={address} startAsNew={address === '#signup'} onSignedIn={signedIn} />}
           {isOwner && screen === 'home' && <Home {...actions} />}
           {isManager && screen === 'home' && <ManagerHome {...actions} />}
           {user && !isOwner && !isManager && screen === 'home' && (
