@@ -1,3 +1,5 @@
+<img src="docs/brand/logo.svg" alt="ServeOS logo: the letter S on a torn receipt" width="80">
+
 # ServeOS
 
 A simple way for independent restaurants to see whether they made money.
@@ -24,6 +26,7 @@ ServeOS is in early development. It saves daily sales and expenses for each rest
 | Dec 29, 2026 | Step 5, part 4: edit a day of sales, and staff can add yesterday when closing runs late. 53 backend and 42 website tests |
 | Dec 29, 2026 | Step 5, part 5: invite managers and staff with one-time links, and remove access right away. 60 backend and 46 website tests |
 | Dec 29, 2026 | Step 6, part 1: a professional front page with real product pictures, plans and common questions. 60 backend and 48 website tests |
+| Dec 29, 2026 | Step 6, part 2: a logo, used on the website and here |
 
 **The front page** (the receipt uses made-up numbers)
 

@@ -58,10 +58,12 @@ There are no dates. Each phase ends with something that works, and the next phas
 ## Public website
 
 - [x] Front page with real product pictures, how it works, privacy, plans and common questions
+- [x] Logo
 - [ ] Restaurant photos, with permission from whoever took them
 - [ ] Reviews from real owners, with their permission, once the pilot has run. Never made-up ones
 - [ ] Contact page
 - [ ] Privacy policy and terms, checked before real restaurants sign up
+- [ ] Settle the name before charging anyone, because other restaurant software uses a similar one
 - [ ] Own web address
 - [ ] Preview picture when the link is shared
 
