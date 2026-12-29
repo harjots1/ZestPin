@@ -13,15 +13,22 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 // The guard at the front door. Every request passes through here before it reaches a controller.
 @Configuration
 public class SecurityConfig {
 
 	@Bean
-	SecurityFilterChain security(HttpSecurity http) throws Exception {
+	SecurityFilterChain security(HttpSecurity http, LoginLimit limit) throws Exception {
+		RequestMatcher loginRequest = PathPatternRequestMatcher.withDefaults()
+			.matcher(HttpMethod.POST, "/api/auth/login");
+
 		return http
+			.addFilterBefore(new LoginLimitFilter(limit, loginRequest), UsernamePasswordAuthenticationFilter.class)
 			// Rules are read from top to bottom. Anything we didn't list is refused.
 			.authorizeHttpRequests((rules) -> rules
 				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
@@ -33,7 +40,10 @@ public class SecurityConfig {
 				.anyRequest().denyAll())
 			.formLogin((login) -> login.loginProcessingUrl("/api/auth/login")
 				.usernameParameter("email")
-				.successHandler((request, response, user) -> response.setStatus(HttpStatus.NO_CONTENT.value()))
+				.successHandler((request, response, user) -> {
+					limit.clear(user.getName());
+					response.setStatus(HttpStatus.NO_CONTENT.value());
+				})
 				.failureHandler((request, response, problem) -> response.setStatus(HttpStatus.UNAUTHORIZED.value())))
 			.logout((logout) -> logout.logoutUrl("/api/auth/logout")
 				.logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))

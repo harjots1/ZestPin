@@ -19,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -40,6 +41,9 @@ class AccountApiTests {
 
 	@Autowired
 	RestaurantRepository restaurants;
+
+	@Autowired
+	JdbcClient jdbc;
 
 	@Test
 	void signsUpLogsInAndLogsOut() throws Exception {
@@ -121,6 +125,40 @@ class AccountApiTests {
 	void refusesChangesWithoutACsrfToken() throws Exception {
 		mvc.perform(post("/api/auth/login").param("email", "owner@example.com").param("password", PASSWORD))
 			.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void refusesTheSixthTryUntilTheWaitIsOver() throws Exception {
+		signUp("owner@example.com", PASSWORD).andExpect(status().isCreated());
+		for (int attempt = 1; attempt <= 5; attempt++) {
+			logIn("owner@example.com", "wrong password").andExpect(status().isUnauthorized());
+		}
+
+		// Even the right password is refused, and changing how the email is written does not help.
+		logIn("owner@example.com", PASSWORD).andExpect(status().isTooManyRequests());
+		logIn(" OWNER@example.com\u0001", PASSWORD).andExpect(status().isTooManyRequests());
+
+		jdbc.sql("UPDATE login_attempts SET started_at = now() - interval '16 minutes'").update();
+		logIn("owner@example.com", PASSWORD).andExpect(status().isNoContent());
+	}
+
+	@Test
+	void limitsEmailsWithoutAnAccountToo() throws Exception {
+		for (int attempt = 1; attempt <= 5; attempt++) {
+			logIn("nobody@example.com", PASSWORD).andExpect(status().isUnauthorized());
+		}
+		logIn("nobody@example.com", PASSWORD).andExpect(status().isTooManyRequests());
+	}
+
+	@Test
+	void startsCountingAgainAfterASuccessfulLogin() throws Exception {
+		signUp("owner@example.com", PASSWORD).andExpect(status().isCreated());
+		for (int round = 1; round <= 2; round++) {
+			for (int attempt = 1; attempt <= 4; attempt++) {
+				logIn("owner@example.com", "wrong password").andExpect(status().isUnauthorized());
+			}
+			logIn("owner@example.com", PASSWORD).andExpect(status().isNoContent());
+		}
 	}
 
 	private ResultActions signUp(String email, String password) throws Exception {

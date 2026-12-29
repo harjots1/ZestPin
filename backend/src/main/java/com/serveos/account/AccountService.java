@@ -66,9 +66,10 @@ public class AccountService implements UserDetailsService {
 				restaurant.getName());
 	}
 
-	// Owner@Example.com and owner@example.com are the same person.
-	private static String cleanEmail(String email) {
-		return email.strip().toLowerCase(Locale.ROOT);
+	// Owner@Example.com and owner@example.com are the same person. Spring Security trims the email
+	// before checking it, so we must too, or hidden characters would get a fresh set of login tries.
+	static String cleanEmail(String email) {
+		return email.trim().strip().toLowerCase(Locale.ROOT);
 	}
 
 }

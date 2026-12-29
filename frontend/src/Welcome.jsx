@@ -6,6 +6,7 @@ const PROBLEMS = {
   400: 'Check your email, and use a password with 12 to 72 characters.',
   401: 'That email and password don’t match. Check both and try again.',
   409: 'This email already has an account. Log in instead.',
+  429: 'Too many tries. Wait 15 minutes, then try again.',
 };
 
 export default function Welcome({ onSignedIn }) {

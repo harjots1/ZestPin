@@ -97,3 +97,9 @@ it('shows the login screen when a session ends', async () => {
   press('Week');
   expect(await screen.findByText('Please log in again.')).toBeTruthy();
 });
+
+it('asks people to wait after too many tries', async () => {
+  answers.login = 429;
+  logIn();
+  expect(await screen.findByText('Too many tries. Wait 15 minutes, then try again.')).toBeTruthy();
+});

@@ -34,7 +34,7 @@ There are no dates. Each phase ends with something that works, and the next phas
 ## Phase 2: ServeOS Secure, part 1
 
 - [x] Accounts with secure password hashing (Spring Security)
-- [ ] Limit repeated wrong passwords
+- [x] Limit repeated wrong passwords
 - [ ] Reset a forgotten password
 - [ ] Owner, manager and staff roles
 - [x] Every request checked: who is this, and do they belong to this restaurant?

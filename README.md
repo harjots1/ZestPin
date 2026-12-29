@@ -19,11 +19,13 @@ ServeOS is in early development. It saves daily sales and expenses for each rest
 | Dec 22, 2026 | Step 4, part 4: look back at any day, week, month or year, and remove a day of sales. 31 backend and 29 website tests |
 | Dec 22, 2026 | Step 4, part 5: show where the money went, and name utilities, groceries and other costs. 34 backend and 33 website tests |
 | Dec 29, 2026 | Step 5, part 1: accounts, login and logout, and each owner can open only their own restaurant. 43 backend and 38 website tests |
+| Dec 29, 2026 | Step 5, part 2: only 5 login tries every 15 minutes for each email. 46 backend and 39 website tests |
 
-**The website so far: signing up, where the money went, a month with its expenses, a full year, Add sales, and the warning before adding an expense twice** (made-up numbers)
+**The website so far: signing up, the login limit, where the money went, a month with its expenses, a full year, Add sales, and the warning before adding an expense twice** (made-up numbers)
 
 <p>
   <img src="docs/screenshots/step-5-sign-up.png" alt="Create your account screen with restaurant name, email and password" width="270">
+  <img src="docs/screenshots/step-5-login-limit.png" alt="Log in screen saying too many tries, wait 15 minutes, then try again" width="270">
   <img src="docs/screenshots/step-4-categories.png" alt="November 2026 with profit and a bar for each expense category: staff, groceries, rent, utilities and other" width="270">
   <img src="docs/screenshots/step-4-expense-list.png" alt="Home screen showing this month, a note that sales are missing for 20 days, and a list of expenses with Remove buttons" width="270">
   <img src="docs/screenshots/step-4-year.png" alt="Year view of 2025 with sales, expenses and profit for all 12 months" width="270">
@@ -55,6 +57,7 @@ flowchart LR
 - Every sale and expense belongs to one restaurant.
 - People must log in, and the backend checks on every request that the restaurant is theirs.
 - Passwords are saved only as bcrypt hashes. Login uses a session cookie with CSRF protection.
+- Each email gets 5 login tries in 15 minutes. A successful login starts the count again.
 - Money uses `BigDecimal`, so cents are exact.
 - Rent is shared across every day of its month, so one day can be compared with another.
 - A day's sales can only be entered once.
