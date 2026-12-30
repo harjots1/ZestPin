@@ -2,6 +2,8 @@
 
 # ZestPin
 
+*Formerly called ServeOS.*
+
 A simple way for independent restaurants to see whether they made money.
 
 ZestPin is in early development. It saves daily sales and expenses for each restaurant and calculates profit by day, week, month or year. See the [roadmap](ROADMAP.md) for what comes next.
