@@ -69,7 +69,8 @@ A phone app comes later, built from the same code. See the [mobile plan](docs/mo
 - [ ] Privacy policy and terms, checked before real restaurants sign up
 - [x] New name: ZestPin (first called ServeOS)
 - [ ] Trademark check on the name before charging anyone
-- [ ] Own web address
+- [x] Own web address: zestpin.com, registered Dec 29, 2026
+- [ ] Connect zestpin.com to the website, once hosting is ready
 - [ ] Preview picture when the link is shared
 
 **Done when:** a restaurant owner who has never heard of ZestPin can say what it does after 10 seconds on the page.
