@@ -513,3 +513,7 @@ legend {
     font-size: 0.875rem;
   }
 }
+
+.reveal {
+  margin-top: 0.75rem;
+}

@@ -56,6 +56,14 @@ export function join(account) {
   return postAuth('join', account);
 }
 
+export function askForReset(email) {
+  return postAuth('forgot', { email });
+}
+
+export function resetPassword(token, password) {
+  return postAuth('reset', { token, password });
+}
+
 export async function logOut() {
   await send('/api/auth/logout', { method: 'POST' });
   restaurantId = null;

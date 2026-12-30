@@ -1,14 +1,8 @@
 package com.serveos.account;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.Comparator;
-import java.util.HexFormat;
 import java.util.List;
 
 import com.serveos.restaurant.Restaurant;
@@ -24,8 +18,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class PeopleService {
 
 	static final Duration INVITE_LIFETIME = Duration.ofDays(3);
-
-	private final SecureRandom random = new SecureRandom();
 
 	private final AccountRepository accounts;
 
@@ -95,10 +87,8 @@ public class PeopleService {
 		Instant now = Instant.now();
 		invites.deleteByExpiresAtBefore(now);
 
-		byte[] secret = new byte[32];
-		random.nextBytes(secret);
-		String token = Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
-		Invite saved = invites.save(new Invite(restaurant, role, hash(token), now.plus(INVITE_LIFETIME)));
+		String token = SecretToken.create();
+		Invite saved = invites.save(new Invite(restaurant, role, SecretToken.hash(token), now.plus(INVITE_LIFETIME)));
 		return new NewInvite(saved.getId(), role, saved.getExpiresAt(), token);
 	}
 
@@ -110,7 +100,7 @@ public class PeopleService {
 
 	@Transactional(readOnly = true)
 	public InviteDetails look(String token) {
-		Invite invite = invites.findByTokenHashAndExpiresAtAfter(hash(token), Instant.now())
+		Invite invite = invites.findByTokenHashAndExpiresAtAfter(SecretToken.hash(token), Instant.now())
 			.orElseThrow(PeopleService::badInvite);
 		return new InviteDetails(invite.getRestaurant().getName(), invite.getRole());
 	}
@@ -118,7 +108,7 @@ public class PeopleService {
 	// Creating the account and using up the invite happen together, or not at all.
 	@Transactional
 	public void join(String token, String email, String password) {
-		Invite invite = invites.findWithLockByTokenHashAndExpiresAtAfter(hash(token), Instant.now())
+		Invite invite = invites.findWithLockByTokenHashAndExpiresAtAfter(SecretToken.hash(token), Instant.now())
 			.orElseThrow(PeopleService::badInvite);
 		accountService.create(invite.getRestaurant(), email, password, invite.getRole());
 		invites.delete(invite);
@@ -126,17 +116,6 @@ public class PeopleService {
 
 	private static ResponseStatusException badInvite() {
 		return new ResponseStatusException(HttpStatus.GONE, "This invite was used, canceled or has expired");
-	}
-
-	// A fast hash is fine here, unlike for passwords, because nobody can guess 32 random bytes.
-	private static String hash(String token) {
-		try {
-			byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-			return HexFormat.of().formatHex(digest);
-		}
-		catch (NoSuchAlgorithmException ex) {
-			throw new IllegalStateException(ex);
-		}
 	}
 
 }

@@ -4,10 +4,12 @@ import AddExpense from './AddExpense.jsx';
 import AddSales from './AddSales.jsx';
 import { getMe, logOut, onSignedOut } from './api.js';
 import History from './History.jsx';
+import Forgot from './Forgot.jsx';
 import Home from './Home.jsx';
 import Join from './Join.jsx';
 import Landing from './Landing.jsx';
 import ManagerHome from './ManagerHome.jsx';
+import NewPassword from './NewPassword.jsx';
 import People from './People.jsx';
 import Tabs from './Tabs.jsx';
 import Welcome from './Welcome.jsx';
@@ -17,9 +19,14 @@ const TODAY = { period: 'DAY', date: null };
 export default function App() {
   // undefined means "still checking", and null means nobody is signed in.
   const [user, setUser] = useState(undefined);
-  // The part of the address after #: #login, #signup, or #invite=SECRET
+  // The part of the address after #: #login, #signup, #forgot, #invite=SECRET or #reset=SECRET
   const [address, setAddress] = useState(window.location.hash);
-  const invite = new URLSearchParams(address.slice(1)).get('invite');
+  const secrets = new URLSearchParams(address.slice(1));
+  const invite = secrets.get('invite');
+  const reset = secrets.get('reset');
+  // Links from an email or invite come first, even when someone is already logged in.
+  const forgot = address === '#forgot';
+  const openedLink = Boolean(invite || reset || forgot);
   const [screen, setScreen] = useState('home');
   const [view, setView] = useState(TODAY);
   const [editedSales, setEditedSales] = useState(null);
@@ -65,6 +72,13 @@ export default function App() {
     goHome();
   }
 
+  // The backend just ended every session for that account, so ask again who is signed in.
+  async function passwordChanged() {
+    setUser(await getMe().catch(() => null));
+    goTo('#login');
+    setMessage('Your password was changed. Log in with the new one.');
+  }
+
   async function leave() {
     try {
       await logOut();
@@ -94,19 +108,19 @@ export default function App() {
   };
 
   // The menu hides while a form is open, so a stray tap can't throw away what someone typed.
-  const showTabs = isOwner && !invite && ['home', 'history', 'people'].includes(screen);
+  const showTabs = isOwner && !openedLink && ['home', 'history', 'people'].includes(screen);
 
   const wantsAccount = address === '#login' || address === '#signup';
-  if (user === null && !invite && !wantsAccount) return <Landing />;
+  if (user === null && !openedLink && !wantsAccount) return <Landing />;
 
   return (
     <main className={showTabs ? 'page with-tabs' : 'page'}>
       <header className="top">
         <div>
-          <h1 className="brand">{user === null && !invite ? <a href="#">ZestPin</a> : 'ZestPin'}</h1>
-          {user && !invite && <p className="hint">{user.restaurantName}</p>}
+          <h1 className="brand">{user === null && !openedLink ? <a href="#">ZestPin</a> : 'ZestPin'}</h1>
+          {user && !openedLink && <p className="hint">{user.restaurantName}</p>}
         </div>
-        {user && !invite && (
+        {user && !openedLink && (
           <button type="button" className="quiet" onClick={leave}>
             Log out
           </button>
@@ -116,10 +130,24 @@ export default function App() {
       <p role="status" className="saved">{message}</p>
 
       {invite && <Join token={invite} onSignedIn={signedIn} onCancel={() => goTo('')} />}
-      {!invite && (
+      {!invite && reset && (
+        <NewPassword key={reset} token={reset} onChanged={passwordChanged} onNewLink={() => goTo('#forgot')} />
+      )}
+      {forgot && <Forgot onBack={() => goTo('#login')} />}
+      {!openedLink && (
         <>
           {user === undefined && <p>Loading…</p>}
-          {user === null && <Welcome key={address} startAsNew={address === '#signup'} onSignedIn={signedIn} />}
+          {user === null && (
+            <Welcome
+              key={address}
+              startAsNew={address === '#signup'}
+              onSignedIn={signedIn}
+              onForgot={() => {
+                setMessage('');
+                goTo('#forgot');
+              }}
+            />
+          )}
           {isOwner && screen === 'home' && <Home {...actions} />}
           {isManager && screen === 'home' && <ManagerHome {...actions} />}
           {user && !isOwner && !isManager && screen === 'home' && (

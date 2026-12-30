@@ -8,11 +8,12 @@ There are no dates. Each phase ends with something that works, and the next phas
 
 ## Up next, in order
 
-1. Faster expenses: a quick-add button, entry in under 10 seconds, and editing
-2. Employees and pay
-3. Match the design inside the app to the new front page, with dark mode
-4. Tests on GitHub after every push, then TypeScript
-5. Password reset, backups and hosting, so the pilot can start
+1. Get ready to go online: logins that survive a restart, a time zone for each restaurant, confirming emails, and backups
+2. Hosting, with zestpin.com connected to it
+3. Faster expenses: a quick-add button, entry in under 10 seconds, and editing
+4. Employees and pay
+5. Match the design inside the app to the new front page, with dark mode
+6. Tests on GitHub after every push, then TypeScript
 
 A phone app comes later, built from the same code. See the [mobile plan](docs/mobile-plan.md).
 
@@ -51,7 +52,9 @@ A phone app comes later, built from the same code. See the [mobile plan](docs/mo
 
 - [x] Accounts with secure password hashing (Spring Security)
 - [x] Limit repeated wrong passwords
-- [ ] Reset a forgotten password
+- [x] Reset a forgotten password with a one-time email link
+- [ ] Confirm the email at sign-up, so a typo can't send someone's reset link to a stranger
+- [ ] Limit sign-ups and reset requests from one place
 - [x] Owner, manager and staff roles
 - [x] Every request checked: who is this, and do they belong to this restaurant?
 - [x] Add and remove staff access
@@ -81,6 +84,7 @@ A phone app comes later, built from the same code. See the [mobile plan](docs/mo
 - [ ] A time zone for each restaurant, so "today" is always right
 - [ ] Logins that survive a server restart
 - [ ] A separate database user for the app that can't change table rules
+- [ ] An email service that delivers real emails
 - [ ] Automatic backups, plus a practice restore
 - [ ] Error monitoring
 - [ ] MFA for owners

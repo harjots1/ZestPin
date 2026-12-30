@@ -39,7 +39,8 @@ public class SecurityConfig {
 			// Rules are read from top to bottom. Anything we didn't list is refused.
 			.authorizeHttpRequests((rules) -> rules
 				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-				.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/invite", "/api/auth/join")
+				.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/invite", "/api/auth/join",
+						"/api/auth/forgot", "/api/auth/reset")
 				.permitAll()
 				.requestMatchers("/api/auth/me").authenticated()
 				.requestMatchers(HttpMethod.POST, RESTAURANT + "/daily-sales").access(allows(Permission.ADD_RECENT_SALES))

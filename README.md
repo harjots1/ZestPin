@@ -10,7 +10,7 @@ A simple way for independent restaurants to see whether they made money.
 
 ZestPin is in early development. It saves daily sales and expenses for each restaurant and calculates profit by day, week, month or year. See the [roadmap](ROADMAP.md) and [mobile plan](docs/mobile-plan.md) for what comes next.
 
-> **Not ready for real data.** There are no backups or password reset yet, so run it only on your own computer with made-up numbers.
+> **Not ready for real data.** There are no backups yet, and emails go only to a test inbox, so run it only on your own computer with made-up numbers.
 
 ## Progress
 
@@ -33,6 +33,7 @@ ZestPin is in early development. It saves daily sales and expenses for each rest
 | Dec 29, 2026 | Step 6, part 2: a logo, used on the website and here |
 | Dec 29, 2026 | Step 6, part 3: the project, first called ServeOS, is now ZestPin, with a new logo. Older pictures still show the first name |
 | Dec 29, 2026 | Step 7, part 1: a history of who added, changed or removed each sale and expense, a bottom menu for owners on phones, and a [mobile plan](docs/mobile-plan.md). 68 backend and 51 website tests |
+| Dec 29, 2026 | Step 7, part 2: reset a forgotten password with a one-time email link. 77 backend and 54 website tests |
 
 **The front page** (the receipt uses made-up numbers)
 
@@ -43,6 +44,13 @@ ZestPin is in early development. It saves daily sales and expenses for each rest
 **The history: who did what, and when** (made-up people and numbers)
 
 <img src="docs/screenshots/step-7-history.png" alt="History screen on a phone. A manager changed card sales from 805 to 850 dollars, staff added a day, and the owner removed one. A menu at the bottom has Home, History and People" width="270">
+
+**Resetting a forgotten password**
+
+<p>
+  <img src="docs/screenshots/step-7-forgot.png" alt="Forgot your password screen that emails a link" width="270">
+  <img src="docs/screenshots/step-7-new-password.png" alt="Choose a new password screen, opened from the email" width="270">
+</p>
 
 **The website so far: signing up, the login limit, managing people, joining from an invite, the manager and staff screens, editing sales, where the money went, a month with its expenses, a full year, Add sales, and the warning before adding an expense twice** (made-up numbers)
 
@@ -87,6 +95,7 @@ flowchart LR
 - Passwords are saved only as bcrypt hashes. Login uses a session cookie with CSRF protection.
 - Each email gets 5 login tries in 15 minutes. A successful login starts the count again.
 - Invite links work once, for 3 days. Only a hash of the secret in the link is saved.
+- Password reset links work once, for 30 minutes, and only their hash is saved. The answer is the same whether or not an email has an account. A new password logs out every device.
 - Removing someone ends their open sessions right away.
 - Every sale or expense change is saved with its history entry in one transaction, so neither can exist without the other. The database refuses to edit or delete history.
 - Money uses `BigDecimal`, so cents are exact.
@@ -118,6 +127,8 @@ You need Java 21 (Eclipse Temurin), Node.js and Docker Desktop.
 4. In a second window, run `start-website.cmd`.
 5. Open <http://localhost:5173>.
 
+Emails from ZestPin, such as password links, appear in a test inbox at <http://localhost:8025>. Nothing is really sent.
+
 ## API
 
 | Method | Address | What it does |
@@ -126,6 +137,8 @@ You need Java 21 (Eclipse Temurin), Node.js and Docker Desktop.
 | POST | `/api/auth/login` | Log in |
 | POST | `/api/auth/logout` | Log out |
 | GET | `/api/auth/me` | Who is signed in |
+| POST | `/api/auth/forgot` | Email a link for choosing a new password |
+| POST | `/api/auth/reset` | Use that link to change the password |
 | POST | `/api/auth/invite` | See which restaurant and role an invite is for |
 | POST | `/api/auth/join` | Use an invite to create an account |
 | GET | `/api/restaurants/{id}/people` | List people |

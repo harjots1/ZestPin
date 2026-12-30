@@ -45,10 +45,7 @@ public class AccountService implements UserDetailsService {
 
 	// The one place that creates accounts, so every new password follows the same rules.
 	void create(Restaurant restaurant, String typedEmail, String password, Role role) {
-		if (password.length() < MIN_PASSWORD_LENGTH
-				|| password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password is too short or too long");
-		}
+		checkPassword(password);
 
 		String email = cleanEmail(typedEmail);
 		if (accounts.existsByEmail(email)) {
@@ -56,6 +53,13 @@ public class AccountService implements UserDetailsService {
 		}
 
 		accounts.save(new Account(restaurant, email, passwordEncoder.encode(password), role));
+	}
+
+	static void checkPassword(String password) {
+		if (password.length() < MIN_PASSWORD_LENGTH
+				|| password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password is too short or too long");
+		}
 	}
 
 	// Spring Security calls this when someone logs in, then compares the password with the hash itself.

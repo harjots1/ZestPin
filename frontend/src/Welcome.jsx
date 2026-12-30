@@ -10,7 +10,7 @@ const PROBLEMS = {
   429: 'Too many tries. Wait 15 minutes, then try again.',
 };
 
-export default function Welcome({ startAsNew, onSignedIn }) {
+export default function Welcome({ startAsNew, onSignedIn, onForgot }) {
   const [isNew, setIsNew] = useState(startAsNew);
   const [restaurantName, setRestaurantName] = useState('');
   const [email, setEmail] = useState('');
@@ -59,6 +59,11 @@ export default function Welcome({ startAsNew, onSignedIn }) {
       <button type="submit" className="primary wide" disabled={sending}>
         {sending ? 'One moment…' : isNew ? 'Create account' : 'Log in'}
       </button>
+      {!isNew && (
+        <button type="button" className="wide" onClick={onForgot}>
+          Forgot your password?
+        </button>
+      )}
       <button type="button" className="wide" onClick={switchForm}>
         {isNew ? 'I already have an account' : 'Create an account'}
       </button>

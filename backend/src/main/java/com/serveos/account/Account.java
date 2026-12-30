@@ -63,4 +63,8 @@ public class Account {
 		return role;
 	}
 
+	void changePasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
 }
