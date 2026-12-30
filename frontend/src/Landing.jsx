@@ -173,7 +173,10 @@ export default function Landing() {
       </main>
 
       <footer>
-        <h2>Know before you lock up tonight.</h2>
+        <h2>
+          Know your daily profit. <br />
+          Run your restaurant smarter.
+        </h2>
         <a className="cta" href="#signup">Get started free</a>
         <p className="small">ZestPin gives estimates, not tax accounting.</p>
       </footer>

@@ -2,6 +2,8 @@
 
 # ZestPin
 
+**Know your daily profit. Run your restaurant smarter.**
+
 *Formerly called ServeOS.*
 
 A simple way for independent restaurants to see whether they made money.
