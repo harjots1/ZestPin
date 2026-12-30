@@ -38,19 +38,20 @@ public class DailySalesController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public DailySalesResponse add(@PathVariable Long restaurantId, @AuthenticationPrincipal SignedInUser user,
 			@Valid @RequestBody DailySalesRequest request) {
-		return service.add(restaurantId, user.getRole(), request);
+		return service.add(restaurantId, user, request);
 	}
 
 	@PutMapping("/{salesId}")
-	public DailySalesResponse update(@PathVariable Long restaurantId, @PathVariable Long salesId,
-			@Valid @RequestBody DailySalesRequest request) {
-		return service.update(restaurantId, salesId, request);
+	public DailySalesResponse update(@PathVariable Long restaurantId, @AuthenticationPrincipal SignedInUser user,
+			@PathVariable Long salesId, @Valid @RequestBody DailySalesRequest request) {
+		return service.update(restaurantId, user, salesId, request);
 	}
 
 	@DeleteMapping("/{salesId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void delete(@PathVariable Long restaurantId, @PathVariable Long salesId) {
-		service.delete(restaurantId, salesId);
+	public void delete(@PathVariable Long restaurantId, @AuthenticationPrincipal SignedInUser user,
+			@PathVariable Long salesId) {
+		service.delete(restaurantId, user, salesId);
 	}
 
 }

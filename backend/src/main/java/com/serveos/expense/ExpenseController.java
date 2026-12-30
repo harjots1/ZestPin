@@ -37,14 +37,14 @@ public class ExpenseController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public ExpenseResponse add(@PathVariable Long restaurantId, @AuthenticationPrincipal SignedInUser user,
 			@Valid @RequestBody ExpenseRequest request) {
-		return service.add(restaurantId, user.getRole(), request);
+		return service.add(restaurantId, user, request);
 	}
 
 	@DeleteMapping("/{expenseId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable Long restaurantId, @AuthenticationPrincipal SignedInUser user,
 			@PathVariable Long expenseId) {
-		service.delete(restaurantId, user.getRole(), expenseId);
+		service.delete(restaurantId, user, expenseId);
 	}
 
 }

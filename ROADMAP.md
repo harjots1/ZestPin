@@ -8,12 +8,13 @@ There are no dates. Each phase ends with something that works, and the next phas
 
 ## Up next, in order
 
-1. Audit log: who added, changed or removed each sale and expense
-2. Edit expenses
-3. Employees and pay
-4. Match the design inside the app to the new front page, with dark mode
-5. Tests on GitHub after every push, then TypeScript
-6. Password reset, backups and hosting, so the pilot can start
+1. Faster expenses: a quick-add button, entry in under 10 seconds, and editing
+2. Employees and pay
+3. Match the design inside the app to the new front page, with dark mode
+4. Tests on GitHub after every push, then TypeScript
+5. Password reset, backups and hosting, so the pilot can start
+
+A phone app comes later, built from the same code. See the [mobile plan](docs/mobile-plan.md).
 
 ## Done
 
@@ -23,6 +24,7 @@ There are no dates. Each phase ends with something that works, and the next phas
 - [x] Website Home screen
 - [x] Sign-up, login, roles and invites
 - [x] Professional front page
+- [x] History of every sale and expense change
 
 ## Phase 1: Finish the everyday basics
 
@@ -35,6 +37,8 @@ There are no dates. Each phase ends with something that works, and the next phas
 - [ ] Edit expenses without removing them first
 - [x] Show where the money went, by category
 - [x] Name what was paid inside a category, such as Electricity, or type your own
+- [x] Bottom menu on phones
+- [ ] Quick-add button, with an expense saved in under 10 seconds
 - [ ] Employees with hourly, weekly, monthly or yearly pay, counted automatically (fictional people until Phase 2 is done)
 - [x] Look back at any month or year
 - [ ] Profit margin
@@ -51,7 +55,7 @@ There are no dates. Each phase ends with something that works, and the next phas
 - [x] Owner, manager and staff roles
 - [x] Every request checked: who is this, and do they belong to this restaurant?
 - [x] Add and remove staff access
-- [ ] Audit log of every financial change
+- [x] Audit log of every sale and expense change, seen only by the owner
 
 **Done when:** tests prove that one restaurant can't see or change another's data, and staff can't open owner-only pages.
 
@@ -73,6 +77,9 @@ There are no dates. Each phase ends with something that works, and the next phas
 ## Phase 3: Go online and pilot
 
 - [ ] Hosting with HTTPS, and the demo data removed
+- [ ] A time zone for each restaurant, so "today" is always right
+- [ ] Logins that survive a server restart
+- [ ] A separate database user for the app that can't change table rules
 - [ ] Automatic backups, plus a practice restore
 - [ ] Error monitoring
 - [ ] MFA for owners
@@ -86,7 +93,7 @@ There are no dates. Each phase ends with something that works, and the next phas
 - [ ] Recurring expenses
 - [ ] Comparisons with earlier periods, trends and charts
 - [ ] CSV export, then PDF
-- [ ] Receipt photos
+- [ ] Receipt photos, taken with the phone's camera
 - [ ] Break-even calculator
 - [ ] Weekly email summary (ZestPin Pulse)
 
@@ -108,6 +115,16 @@ Start only when several restaurants want to keep using ZestPin.
 - [ ] Administrator security dashboard
 - [ ] Multiple locations
 
+## Mobile app
+
+Start only if the pilot shows that people need more than the installable website. Details are in the [mobile plan](docs/mobile-plan.md).
+
+- [ ] Secure login for apps
+- [ ] iPhone and Android apps from the same React code (Capacitor)
+- [ ] Fingerprint or face unlock
+- [ ] Push notifications
+- [ ] Expenses saved offline and sent later
+
 ## Phase 7: ZestPin Insights
 
 - [ ] Plain-language questions and explained recommendations
@@ -121,7 +138,7 @@ The backend calculates every figure. AI only explains it and never invents a num
 - **ZestPin Menu:** recipe costs, dish profitability, price suggestions
 - **ZestPin Operations:** inventory, low-stock alerts, scheduling, labor costs, checklists
 - **Marketing:** draft posts and offers for slow days
-- Cash flow tracking, mobile notifications and official delivery integrations
+- Cash flow tracking and official delivery integrations
 - English, Punjabi, Hindi, Spanish and Urdu (Urdu reads right to left)
 
 ## Project rules

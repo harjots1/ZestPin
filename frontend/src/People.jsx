@@ -7,7 +7,7 @@ function expiryText(expiresAt) {
   return new Date(expiresAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-export default function People({ onBack, onMessage }) {
+export default function People({ onMessage }) {
   const [saved, setSaved] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [role, setRole] = useState('STAFF');
@@ -23,7 +23,7 @@ export default function People({ onBack, onMessage }) {
         if (!outdated) setSaved({ people, invites });
       })
       .catch(() => {
-        if (!outdated) setError('We couldn’t load your people. Go back and try again.');
+        if (!outdated) setError('We couldn’t load your people. Refresh the page to try again.');
       });
     return () => {
       outdated = true;
@@ -66,7 +66,6 @@ export default function People({ onBack, onMessage }) {
 
   return (
     <>
-      <button type="button" className="quiet" onClick={onBack}>‹ Back</button>
       {error && <p role="alert" className="error">{error}</p>}
 
       <section className="card">

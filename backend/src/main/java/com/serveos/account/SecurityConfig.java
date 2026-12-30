@@ -48,6 +48,7 @@ public class SecurityConfig {
 				.requestMatchers(RESTAURANT + "/profit/**").access(allows(Permission.SEE_PROFIT))
 				.requestMatchers(RESTAURANT + "/people/**", RESTAURANT + "/invites/**")
 				.access(allows(Permission.MANAGE_PEOPLE))
+				.requestMatchers(RESTAURANT + "/history").access(allows(Permission.SEE_HISTORY))
 				.anyRequest().denyAll())
 			.formLogin((login) -> login.loginProcessingUrl("/api/auth/login")
 				.usernameParameter("email")

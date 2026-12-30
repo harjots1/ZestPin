@@ -8,7 +8,7 @@
 
 A simple way for independent restaurants to see whether they made money.
 
-ZestPin is in early development. It saves daily sales and expenses for each restaurant and calculates profit by day, week, month or year. See the [roadmap](ROADMAP.md) for what comes next.
+ZestPin is in early development. It saves daily sales and expenses for each restaurant and calculates profit by day, week, month or year. See the [roadmap](ROADMAP.md) and [mobile plan](docs/mobile-plan.md) for what comes next.
 
 > **Not ready for real data.** There are no backups or password reset yet, so run it only on your own computer with made-up numbers.
 
@@ -32,12 +32,17 @@ ZestPin is in early development. It saves daily sales and expenses for each rest
 | Dec 29, 2026 | Step 6, part 1: a professional front page with real product pictures, plans and common questions. 60 backend and 48 website tests |
 | Dec 29, 2026 | Step 6, part 2: a logo, used on the website and here |
 | Dec 29, 2026 | Step 6, part 3: the project, first called ServeOS, is now ZestPin, with a new logo. Older pictures still show the first name |
+| Dec 29, 2026 | Step 7, part 1: a history of who added, changed or removed each sale and expense, a bottom menu for owners on phones, and a [mobile plan](docs/mobile-plan.md). 68 backend and 51 website tests |
 
 **The front page** (the receipt uses made-up numbers)
 
 <img src="docs/screenshots/step-6-front-page.png" alt="ZestPin front page asking: Did your restaurant make money today? Beside it, a receipt ends with You made 601.65 dollars" width="820">
 
 <img src="docs/screenshots/step-6-front-page-phone.png" alt="The same front page on a phone" width="270">
+
+**The history: who did what, and when** (made-up people and numbers)
+
+<img src="docs/screenshots/step-7-history.png" alt="History screen on a phone. A manager changed card sales from 805 to 850 dollars, staff added a day, and the owner removed one. A menu at the bottom has Home, History and People" width="270">
 
 **The website so far: signing up, the login limit, managing people, joining from an invite, the manager and staff screens, editing sales, where the money went, a month with its expenses, a full year, Add sales, and the warning before adding an expense twice** (made-up numbers)
 
@@ -83,6 +88,7 @@ flowchart LR
 - Each email gets 5 login tries in 15 minutes. A successful login starts the count again.
 - Invite links work once, for 3 days. Only a hash of the secret in the link is saved.
 - Removing someone ends their open sessions right away.
+- Every sale or expense change is saved with its history entry in one transaction, so neither can exist without the other. The database refuses to edit or delete history.
 - Money uses `BigDecimal`, so cents are exact.
 - Rent is shared across every day of its month, so one day can be compared with another.
 - A day's sales can only be entered once.
@@ -99,6 +105,7 @@ The backend checks these rules on every request. The website only hides what a r
 | Add, see and remove everyday expenses | Yes | Yes | No |
 | See and change staff pay | Yes | No | No |
 | See profit | Yes | No | No |
+| See the history of changes | Yes | No | No |
 | Invite and remove people | Yes | No | No |
 
 ## Run it on Windows
@@ -133,6 +140,7 @@ You need Java 21 (Eclipse Temurin), Node.js and Docker Desktop.
 | GET | `/api/restaurants/{id}/expenses` | List expenses |
 | POST | `/api/restaurants/{id}/expenses` | Add an expense |
 | DELETE | `/api/restaurants/{id}/expenses/{expenseId}` | Delete an expense |
+| GET | `/api/restaurants/{id}/history?before={entryId}` | The newest 50 changes, or the 50 before that entry |
 | GET | `/api/restaurants/{id}/profit?period=MONTH&date=2026-12-22` | Profit for a `DAY`, `WEEK`, `MONTH` or `YEAR` up to that date |
 | GET | `/api/restaurants/{id}/profit/months?date=2026-12-22` | Profit for each month of that year |
 

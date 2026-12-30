@@ -5,6 +5,8 @@ import java.util.List;
 
 import com.serveos.account.Permission;
 import com.serveos.account.Role;
+import com.serveos.account.SignedInUser;
+import com.serveos.history.History;
 import com.serveos.restaurant.Restaurant;
 import com.serveos.restaurant.RestaurantRepository;
 
@@ -20,14 +22,17 @@ public class DailySalesService {
 
 	private final RestaurantRepository restaurants;
 
-	public DailySalesService(DailySalesRepository dailySales, RestaurantRepository restaurants) {
+	private final History history;
+
+	public DailySalesService(DailySalesRepository dailySales, RestaurantRepository restaurants, History history) {
 		this.dailySales = dailySales;
 		this.restaurants = restaurants;
+		this.history = history;
 	}
 
 	@Transactional
-	public DailySalesResponse add(Long restaurantId, Role role, DailySalesRequest request) {
-		if (!canAddFor(role, request.date(), LocalDate.now())) {
+	public DailySalesResponse add(Long restaurantId, SignedInUser user, DailySalesRequest request) {
+		if (!canAddFor(user.getRole(), request.date(), LocalDate.now())) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only add sales for today or yesterday");
 		}
 		Restaurant restaurant = findRestaurant(restaurantId);
@@ -40,7 +45,9 @@ public class DailySalesService {
 		DailySales sales = new DailySales(restaurant, request.date(), request.cashSales(), request.cardSales(),
 				request.deliverySales());
 
-		return DailySalesResponse.from(dailySales.save(sales));
+		DailySalesResponse saved = DailySalesResponse.from(dailySales.save(sales));
+		history.record(restaurantId, user, History.Subject.SALES, null, saved);
+		return saved;
 	}
 
 	@Transactional(readOnly = true)
@@ -54,21 +61,28 @@ public class DailySalesService {
 	}
 
 	@Transactional
-	public DailySalesResponse update(Long restaurantId, Long salesId, DailySalesRequest request) {
+	public DailySalesResponse update(Long restaurantId, SignedInUser user, Long salesId, DailySalesRequest request) {
 		DailySales sales = findSales(restaurantId, salesId);
 		boolean movesToAnotherDay = !sales.getSaleDate().equals(request.date());
 		if (movesToAnotherDay && dailySales.existsByRestaurantIdAndSaleDate(restaurantId, request.date())) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Sales for this day were already added");
 		}
 
+		DailySalesResponse before = DailySalesResponse.from(sales);
 		// No save() needed: Hibernate notices the change and updates the row when the method ends.
 		sales.change(request.date(), request.cashSales(), request.cardSales(), request.deliverySales());
-		return DailySalesResponse.from(sales);
+		DailySalesResponse after = DailySalesResponse.from(sales);
+		if (!after.equals(before)) {
+			history.record(restaurantId, user, History.Subject.SALES, before, after);
+		}
+		return after;
 	}
 
 	@Transactional
-	public void delete(Long restaurantId, Long salesId) {
-		dailySales.delete(findSales(restaurantId, salesId));
+	public void delete(Long restaurantId, SignedInUser user, Long salesId) {
+		DailySales sales = findSales(restaurantId, salesId);
+		dailySales.delete(sales);
+		history.record(restaurantId, user, History.Subject.SALES, DailySalesResponse.from(sales), null);
 	}
 
 	// Owners and managers may add any day. Staff may add today, or yesterday when closing runs past midnight.

@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import AddExpense from './AddExpense.jsx';
 import AddSales from './AddSales.jsx';
 import { getMe, logOut, onSignedOut } from './api.js';
+import History from './History.jsx';
 import Home from './Home.jsx';
 import Join from './Join.jsx';
 import Landing from './Landing.jsx';
 import ManagerHome from './ManagerHome.jsx';
 import People from './People.jsx';
+import Tabs from './Tabs.jsx';
 import Welcome from './Welcome.jsx';
 
 const TODAY = { period: 'DAY', date: null };
@@ -91,29 +93,26 @@ export default function App() {
     onMessage: setMessage,
   };
 
+  // The menu hides while a form is open, so a stray tap can't throw away what someone typed.
+  const showTabs = isOwner && !invite && ['home', 'history', 'people'].includes(screen);
+
   const wantsAccount = address === '#login' || address === '#signup';
   if (user === null && !invite && !wantsAccount) return <Landing />;
 
   return (
-    <main className="page">
+    <main className={showTabs ? 'page with-tabs' : 'page'}>
       <header className="top">
         <div>
           <h1 className="brand">{user === null && !invite ? <a href="#">ZestPin</a> : 'ZestPin'}</h1>
           {user && !invite && <p className="hint">{user.restaurantName}</p>}
         </div>
         {user && !invite && (
-          <div className="tools">
-            {isOwner && screen !== 'people' && (
-              <button type="button" className="quiet" onClick={() => open('people')}>
-                People
-              </button>
-            )}
-            <button type="button" className="quiet" onClick={leave}>
-              Log out
-            </button>
-          </div>
+          <button type="button" className="quiet" onClick={leave}>
+            Log out
+          </button>
         )}
       </header>
+      {showTabs && <Tabs screen={screen} onOpen={open} />}
       <p role="status" className="saved">{message}</p>
 
       {invite && <Join token={invite} onSignedIn={signedIn} onCancel={() => goTo('')} />}
@@ -137,7 +136,8 @@ export default function App() {
           {(isOwner || isManager) && screen === 'expense' && (
             <AddExpense canAddPay={isOwner} onSaved={goHome} onCancel={() => goHome()} />
           )}
-          {isOwner && screen === 'people' && <People onBack={() => goHome()} onMessage={setMessage} />}
+          {isOwner && screen === 'people' && <People onMessage={setMessage} />}
+          {isOwner && screen === 'history' && <History myEmail={user.email} />}
         </>
       )}
     </main>

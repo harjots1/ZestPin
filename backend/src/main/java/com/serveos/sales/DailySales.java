@@ -38,13 +38,14 @@ public class DailySales {
 	protected DailySales() {
 	}
 
+	// setScale(2) writes 310 as 310.00, the way the database does. Requests never have more than 2 decimals.
 	public DailySales(Restaurant restaurant, LocalDate saleDate, BigDecimal cashSales, BigDecimal cardSales,
 			BigDecimal deliverySales) {
 		this.restaurant = restaurant;
 		this.saleDate = saleDate;
-		this.cashSales = cashSales;
-		this.cardSales = cardSales;
-		this.deliverySales = deliverySales;
+		this.cashSales = cashSales.setScale(2);
+		this.cardSales = cardSales.setScale(2);
+		this.deliverySales = deliverySales.setScale(2);
 	}
 
 	public Long getId() {
@@ -74,9 +75,9 @@ public class DailySales {
 
 	void change(LocalDate saleDate, BigDecimal cashSales, BigDecimal cardSales, BigDecimal deliverySales) {
 		this.saleDate = saleDate;
-		this.cashSales = cashSales;
-		this.cardSales = cardSales;
-		this.deliverySales = deliverySales;
+		this.cashSales = cashSales.setScale(2);
+		this.cardSales = cardSales.setScale(2);
+		this.deliverySales = deliverySales.setScale(2);
 	}
 
 }

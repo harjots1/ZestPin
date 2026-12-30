@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.serveos.account.Permission;
 import com.serveos.account.Role;
+import com.serveos.account.SignedInUser;
+import com.serveos.history.History;
 import com.serveos.restaurant.Restaurant;
 import com.serveos.restaurant.RestaurantRepository;
 
@@ -20,22 +22,27 @@ public class ExpenseService {
 
 	private final RestaurantRepository restaurants;
 
-	// Spring creates both repositories and passes them in (dependency injection).
-	public ExpenseService(ExpenseRepository expenses, RestaurantRepository restaurants) {
+	private final History history;
+
+	// Spring creates these objects and passes them in (dependency injection).
+	public ExpenseService(ExpenseRepository expenses, RestaurantRepository restaurants, History history) {
 		this.expenses = expenses;
 		this.restaurants = restaurants;
+		this.history = history;
 	}
 
 	@Transactional
-	public ExpenseResponse add(Long restaurantId, Role role, ExpenseRequest request) {
-		if (!canSee(role, request.category())) {
+	public ExpenseResponse add(Long restaurantId, SignedInUser user, ExpenseRequest request) {
+		if (!canSee(user.getRole(), request.category())) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the owner can add staff pay");
 		}
 		Restaurant restaurant = findRestaurant(restaurantId);
 		Expense expense = new Expense(restaurant, request.date(), request.amount(), request.category(),
 				request.cleanItem(), request.note(), request.shouldSpread());
 
-		return ExpenseResponse.from(expenses.save(expense));
+		ExpenseResponse saved = ExpenseResponse.from(expenses.save(expense));
+		history.record(restaurantId, user, History.Subject.EXPENSE, null, saved);
+		return saved;
 	}
 
 	@Transactional(readOnly = true)
@@ -50,13 +57,14 @@ public class ExpenseService {
 	}
 
 	@Transactional
-	public void delete(Long restaurantId, Role role, Long expenseId) {
+	public void delete(Long restaurantId, SignedInUser user, Long expenseId) {
 		// Look for both IDs, so one restaurant can't delete another's expense by guessing its number.
 		Expense expense = expenses.findByIdAndRestaurantId(expenseId, restaurantId)
-			.filter((found) -> canSee(role, found.getCategory()))
+			.filter((found) -> canSee(user.getRole(), found.getCategory()))
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Expense not found"));
 
 		expenses.delete(expense);
+		history.record(restaurantId, user, History.Subject.EXPENSE, ExpenseResponse.from(expense), null);
 	}
 
 	// What people earn is private, so only some roles see the STAFF category.

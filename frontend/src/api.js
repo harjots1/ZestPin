@@ -137,3 +137,8 @@ export function createInvite(role) {
 export function cancelInvite(id) {
   return request(`/invites/${id}`, { method: 'DELETE' });
 }
+
+// Newest first, 50 at a time. Pass the last id you have to get older entries.
+export function getHistory(beforeId) {
+  return request(beforeId ? `/history?before=${beforeId}` : '/history');
+}
