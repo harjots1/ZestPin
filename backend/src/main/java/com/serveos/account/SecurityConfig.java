@@ -11,7 +11,6 @@ import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.session.SessionRegistry;
-import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -20,8 +19,10 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
-import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
+import org.springframework.session.security.SpringSessionBackedSessionRegistry;
 
 // The guard at the front door. Every request passes through here before it reaches a controller.
 @Configuration
@@ -65,6 +66,8 @@ public class SecurityConfig {
 				.sessionRegistry(sessions)
 				.expiredSessionStrategy(
 						(event) -> event.getResponse().setStatus(HttpStatus.UNAUTHORIZED.value())))
+			// Without this, every visitor who isn't logged in would get a row in the sessions table.
+			.requestCache((cache) -> cache.disable())
 			// Answer 401 when nobody is signed in. The website then shows the login screen.
 			.exceptionHandling((errors) -> errors
 				.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -73,16 +76,10 @@ public class SecurityConfig {
 			.build();
 	}
 
-	// Lives in memory, like the sessions themselves. Running several servers would need a shared store.
+	// Finds someone's open sessions in the database.
 	@Bean
-	SessionRegistry sessionRegistry() {
-		return new SessionRegistryImpl();
-	}
-
-	// Tells the registry when a session ends.
-	@Bean
-	HttpSessionEventPublisher sessionEvents() {
-		return new HttpSessionEventPublisher();
+	<S extends Session> SessionRegistry sessionRegistry(FindByIndexNameSessionRepository<S> sessions) {
+		return new SpringSessionBackedSessionRegistry<>(sessions);
 	}
 
 	// Hashes passwords with bcrypt. It is slow on purpose, which makes guessing expensive.

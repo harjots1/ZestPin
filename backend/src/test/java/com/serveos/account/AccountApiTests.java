@@ -13,6 +13,8 @@ import com.serveos.TestDatabase;
 import com.serveos.restaurant.Restaurant;
 import com.serveos.restaurant.RestaurantRepository;
 
+import jakarta.servlet.http.Cookie;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,7 +22,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,20 +50,20 @@ class AccountApiTests {
 	void signsUpLogsInAndLogsOut() throws Exception {
 		signUp("Owner@Example.com", PASSWORD).andExpect(status().isCreated());
 
-		MockHttpSession session = (MockHttpSession) logIn("owner@example.com", PASSWORD)
+		Cookie session = logIn("owner@example.com", PASSWORD)
 			.andExpect(status().isNoContent())
 			.andReturn()
-			.getRequest()
-			.getSession();
-		mvc.perform(get("/api/auth/me").session(session))
+			.getResponse()
+			.getCookie("SESSION");
+		mvc.perform(get("/api/auth/me").cookie(session))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.email").value("owner@example.com"))
 			.andExpect(jsonPath("$.restaurantName").value("Test Restaurant"))
 			.andExpect(jsonPath("$.role").value("OWNER"))
 			.andExpect(jsonPath("$.length()").value(4));
 
-		mvc.perform(post("/api/auth/logout").session(session).with(csrf())).andExpect(status().isNoContent());
-		assertThat(session.isInvalid()).isTrue();
+		mvc.perform(post("/api/auth/logout").cookie(session).with(csrf())).andExpect(status().isNoContent());
+		mvc.perform(get("/api/auth/me").cookie(session)).andExpect(status().isUnauthorized());
 	}
 
 	@Test

@@ -8,12 +8,15 @@ There are no dates. Each phase ends with something that works, and the next phas
 
 ## Up next, in order
 
-1. Get ready to go online: logins that survive a restart, a time zone for each restaurant, confirming emails, and backups
+1. Get ready to go online: a time zone for each restaurant, confirming emails, and backups
 2. Hosting, with zestpin.com connected to it
 3. Faster expenses: a quick-add button, entry in under 10 seconds, and editing
-4. Employees and pay
-5. Match the design inside the app to the new front page, with dark mode
-6. Tests on GitHub after every push, then TypeScript
+4. Pilot at Akbar Restaurant, and show it to 2 or 3 other owners
+5. Receipt scanning
+6. Weekly summary
+7. Questions answered by AI
+
+In between: employees and pay, the front page's design inside the app, and tests on GitHub after every push. What pilot owners say can change this order.
 
 A phone app comes later, built from the same code. See the [mobile plan](docs/mobile-plan.md).
 
@@ -82,7 +85,7 @@ A phone app comes later, built from the same code. See the [mobile plan](docs/mo
 
 - [ ] Hosting with HTTPS, and the demo data removed
 - [ ] A time zone for each restaurant, so "today" is always right
-- [ ] Logins that survive a server restart
+- [x] Logins that survive a server restart
 - [ ] A separate database user for the app that can't change table rules
 - [ ] An email service that delivers real emails
 - [ ] Automatic backups, plus a practice restore
@@ -95,12 +98,12 @@ A phone app comes later, built from the same code. See the [mobile plan](docs/mo
 
 ## Phase 4: Save owners time
 
+- [ ] Receipt scanning: take a photo, and ZestPin fills in the store, items and total. It sorts items such as chicken or rice, and a person always checks before saving
+- [ ] Weekly summary (ZestPin Pulse): what you made, compared with last week, and which cost grew most
 - [ ] Recurring expenses
 - [ ] Comparisons with earlier periods, trends and charts
 - [ ] CSV export, then PDF
-- [ ] Receipt photos, taken with the phone's camera
 - [ ] Break-even calculator
-- [ ] Weekly email summary (ZestPin Pulse)
 
 ## Phase 5: Delivery and Guard
 
@@ -132,17 +135,24 @@ Start only if the pilot shows that people need more than the installable website
 
 ## Phase 7: ZestPin Insights
 
-- [ ] Plain-language questions and explained recommendations
-- [ ] Receipt reading (OCR) that sorts items such as chicken or rice, puts the rest under Other groceries, and is always confirmed by a person
+- [ ] Plain-language questions, such as "Why was this month slow?"
+- [ ] Explained recommendations
 - [ ] Sales forecasting, once there is enough history
 
-The backend calculates every figure. AI only explains it and never invents a number.
+The backend calculates every figure. AI only explains it and never invents a number. It says what changed, and admits when the numbers can't show why. Owners are told what is sent to the AI company before they use it.
+
+## ZestPin Marketing
+
+A separate paid add-on, started after owners pay for the main product.
+
+- [ ] Menus and flyers made from the restaurant's own dishes, prices and photos
+- [ ] Draft posts and offers for slow days, based on real sales
+- [ ] The owner approves everything before it is used
 
 ## Later, if restaurants ask
 
 - **ZestPin Menu:** recipe costs, dish profitability, price suggestions
 - **ZestPin Operations:** inventory, low-stock alerts, scheduling, labor costs, checklists
-- **Marketing:** draft posts and offers for slow days
 - Cash flow tracking and official delivery integrations
 - English, Punjabi, Hindi, Spanish and Urdu (Urdu reads right to left)
 

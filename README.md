@@ -34,6 +34,7 @@ ZestPin is in early development. It saves daily sales and expenses for each rest
 | Dec 29, 2026 | Step 6, part 3: the project, first called ServeOS, is now ZestPin, with a new logo. Older pictures still show the first name |
 | Dec 29, 2026 | Step 7, part 1: a history of who added, changed or removed each sale and expense, a bottom menu for owners on phones, and a [mobile plan](docs/mobile-plan.md). 68 backend and 51 website tests |
 | Dec 29, 2026 | Step 7, part 2: reset a forgotten password with a one-time email link. 77 backend and 54 website tests |
+| Dec 29, 2026 | Step 7, part 3: logins are saved in the database, so restarting ZestPin doesn't log anyone out. 81 backend and 54 website tests |
 
 **The front page** (the receipt uses made-up numbers)
 
@@ -92,7 +93,7 @@ flowchart LR
 
 - Every sale and expense belongs to one restaurant.
 - People must log in, and the backend checks on every request that the restaurant is theirs.
-- Passwords are saved only as bcrypt hashes. Login uses a session cookie with CSRF protection.
+- Passwords are saved only as bcrypt hashes. Login uses a session cookie with CSRF protection. Sessions are saved in PostgreSQL, without the password or its hash.
 - Each email gets 5 login tries in 15 minutes. A successful login starts the count again.
 - Invite links work once, for 3 days. Only a hash of the secret in the link is saved.
 - Password reset links work once, for 30 minutes, and only their hash is saved. The answer is the same whether or not an email has an account. A new password logs out every device.

@@ -14,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.serveos.TestDatabase;
 
+import jakarta.servlet.http.Cookie;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -28,7 +30,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -73,16 +74,16 @@ class PasswordResetApiTests {
 
 	@Test
 	void changesThePasswordAndLogsOutEveryDevice() throws Exception {
-		MockHttpSession oldSession = (MockHttpSession) logIn(OLD).andExpect(status().isNoContent())
+		Cookie oldSession = logIn(OLD).andExpect(status().isNoContent())
 			.andReturn()
-			.getRequest()
-			.getSession();
+			.getResponse()
+			.getCookie("SESSION");
 		forgot("Owner@Example.com").andExpect(status().isNoContent());
 		String token = tokenFromLastEmail();
 
 		reset(token, NEW).andExpect(status().isNoContent());
 
-		mvc.perform(get("/api/auth/me").session(oldSession)).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/auth/me").cookie(oldSession)).andExpect(status().isUnauthorized());
 		logIn(OLD).andExpect(status().isUnauthorized());
 		logIn(NEW).andExpect(status().isNoContent());
 		assertThat(lastEmail().getSubject()).isEqualTo("Your ZestPin password was changed");

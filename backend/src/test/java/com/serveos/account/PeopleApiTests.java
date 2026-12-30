@@ -15,6 +15,8 @@ import com.serveos.TestDatabase;
 import com.serveos.restaurant.Restaurant;
 import com.serveos.restaurant.RestaurantRepository;
 
+import jakarta.servlet.http.Cookie;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +25,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
@@ -128,13 +129,13 @@ class PeopleApiTests {
 	@Test
 	void removingSomeoneLogsThemOutRightAway() throws Exception {
 		join(invite("STAFF"), "staff@example.com").andExpect(status().isCreated());
-		MockHttpSession session = (MockHttpSession) mvc
+		Cookie session = mvc
 			.perform(post("/api/auth/login").with(csrf()).param("email", "staff@example.com").param("password", PASSWORD))
 			.andExpect(status().isNoContent())
 			.andReturn()
-			.getRequest()
-			.getSession();
-		mvc.perform(get("/api/auth/me").session(session)).andExpect(status().isOk());
+			.getResponse()
+			.getCookie("SESSION");
+		mvc.perform(get("/api/auth/me").cookie(session)).andExpect(status().isOk());
 		Long staffId = accounts.findByEmail("staff@example.com").orElseThrow().getId();
 
 		Long other = restaurants.save(new Restaurant("Other")).getId();
@@ -143,7 +144,7 @@ class PeopleApiTests {
 		mvc.perform(delete(home + "/people/" + staffId).with(ownerOf(restaurantId)))
 			.andExpect(status().isNoContent());
 
-		mvc.perform(get("/api/auth/me").session(session)).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/auth/me").cookie(session)).andExpect(status().isUnauthorized());
 	}
 
 	@Test

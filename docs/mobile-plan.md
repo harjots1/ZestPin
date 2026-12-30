@@ -9,6 +9,7 @@ Reviewed Dec 29, 2026. Nothing needs to be rebuilt.
 - **One API for every screen.** The website already gets everything through `/api`.
 - **The backend makes the decisions.** It does the money math and checks roles, so an app can't show a different profit or skip a rule.
 - **All requests go through one file,** `frontend/src/api.js`, so the server address and login method can change in one place.
+- **Logins are saved in PostgreSQL,** so a server restart doesn't log anyone out.
 - **Phone-size screens,** large buttons, and a bottom menu for owners.
 
 ## What has to change
@@ -17,7 +18,6 @@ Reviewed Dec 29, 2026. Nothing needs to be rebuilt.
 |---|---|---|---|
 | No app icon file (manifest) or service worker | Can't be installed properly | Add both. Cache the screens, never the money data | With hosting, because it needs HTTPS |
 | "Today" comes from the server's clock | An online server may be in another time zone, so late sales could be refused or land on the wrong day | Save a time zone for each restaurant | Before hosting |
-| Logins are kept in the server's memory | Every restart logs everyone out | Keep sessions in PostgreSQL | Before hosting |
 | Screens have no web address | The phone's back button leaves ZestPin | Give each screen an address | With the installable version |
 | No file storage | Nowhere to keep receipt photos | Private storage, size and type checks, access checked for each restaurant | Receipt photos |
 | Login uses a cookie that belongs to the website | A store app loads from a different address, where phones can block that cookie | Add app login with short-lived tokens, kept in the phone's secure storage and possible to cancel. The website keeps its cookie | Store app |
@@ -28,7 +28,7 @@ Reviewed Dec 29, 2026. Nothing needs to be rebuilt.
 ## Order
 
 1. **Phone-friendly website:** bottom menu (done), then a quick-add button and expense entry in under 10 seconds.
-2. **Installable website:** time zone, saved sessions, screen addresses, app icon. Comes with hosting.
+2. **Installable website:** time zone, screen addresses, app icon. Comes with hosting.
 3. **Pilot.** Find out whether people really need a store app.
 4. **Receipt photos** with the phone's camera. This works on the website too.
 5. **Store apps with Capacitor:** app login, fingerprint or face unlock, push notifications.
